@@ -1,822 +1,950 @@
 <!DOCTYPE html>
-<html>
+<html lang="es-AR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Coffee Experience · Cata de espresso participativa en Palermo</title>
-<meta name="description" content="Una hora para entender el café que tomás todos los días. En grupo chico, preparás tres espressos manuales y catás tres orígenes, uno de ellos Kopi Luwak. Palermo, Buenos Aires.">
-<meta property="og:title" content="The Coffee Experience">
-<meta property="og:description" content="Cata de espresso participativa · Palermo, Buenos Aires. Grupos de hasta 6 personas.">
-<meta property="og:image" content="/assets/flair3.jpeg">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#f2ece2">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' rx='80' fill='%23f2ece2'/%3E%3Ctext x='200' y='260' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='190' fill='%231d1511'%3ECe%3C/text%3E%3C/svg%3E">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#030003">
+  <title>The Coffee Experience — Espresso en la Flair 58+, solo con reserva</title>
+  <meta name="description" content="Una experiencia de espresso de 90 minutos. Hasta 6 personas preparan tres espressos en la Flair 58+ y prueban orígenes distintos, con pastelería fresca. Solo con reserva.">
+  <meta property="og:title" content="The Coffee Experience">
+  <meta property="og:description" content="Una experiencia de espresso de 90 minutos en la Flair 58+. Hasta 6 personas. Solo con reserva.">
+  <meta property="og:image" content="/assets/img/propias/extraccion-1200.webp">
+  <meta property="og:type" content="website">
+  <!-- CONFIGURACIÓN DEL SITIO
+       SHEET_URL: URL /exec de la App web de Google Apps Script (planilla de reservas).
+                  Si queda vacía, la reserva se pide por WhatsApp.
+       DEMO:      true = horarios de ejemplo, las reservas NO se guardan. Dejar en false. -->
+  <script>
+    window.TCE_CONFIG = {
+      SHEET_URL: "https://script.google.com/macros/s/AKfycbw9xEx5yRU_q8hok_cCzEbssgbf_LXJkOyYDr_xYDt_TVvVv0Myh_C4YGeWqLw7KDI/exec",
+      DEMO: false
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Gelasio:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #030003;
+      --ground-card: #090509;
+      --ink: #f9f7f9;
+      --ink-soft: #b8b0b6;
+      --rule: #493b35;
+      --nogal: #4a3022;
+      --acero: #8c8a86;
+      --crema: #c8894a;
 
-<!-- ================================================================
-     CONFIGURACIÓN DEL SITIO  (lo único que hace falta editar)
-     SHEET_URL: URL de la App web de Google Apps Script (termina en /exec).
-                Ver google-sheets/INSTRUCCIONES.md. Si queda vacía, el widget
-                de reservas no muestra horarios y ofrece reservar por WhatsApp.
-     DEMO:      true = muestra horarios de ejemplo (las reservas NO se guardan).
-                Dejar en false en producción.
-     ================================================================ -->
-<script>
-  window.TCE_CONFIG = {
-    SHEET_URL: "https://script.google.com/macros/s/AKfycbw9xEx5yRU_q8hok_cCzEbssgbf_LXJkOyYDr_xYDt_TVvVv0Myh_C4YGeWqLw7KDI/exec",
-    DEMO: false
-  };
-</script>
-<script src="./support.js"></script>
+      --font-display: 'Gelasio', Georgia, serif;
+      --font-sans: 'Arimo', Helvetica, Arial, sans-serif;
+
+      --col: 1124px;
+      --pad: 20px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; border-radius: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; background: var(--ground); color: var(--ink); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 24px; overflow-x: clip; }
+    img, video { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--crema); outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: var(--ground); padding: 10px 14px; font-size: 14px; }
+    .skip:focus { top: 12px; }
+
+    .col { width: 100%; max-width: calc(var(--col) + var(--pad) * 2); margin: 0 auto; padding: 0 var(--pad); }
+
+    /* ================= BOTONES ================= */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 0 22px;
+      font-family: var(--font-sans); font-size: 13px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase;
+      border: 1px solid var(--ink); cursor: pointer;
+      transition: transform 160ms var(--ease-out), background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), color 200ms var(--ease-out);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-fill { background: var(--ink); color: var(--ground); }
+    .btn-fill:hover { background: var(--crema); border-color: var(--crema); }
+    .btn-line { background: transparent; color: var(--ink); }
+    .btn-line:hover { border-color: var(--crema); color: var(--crema); }
+    .btn-sm { min-height: 44px; padding: 0 16px; font-size: 12px; }
+
+    /* Subrayado que se dibuja */
+    .ul { position: relative; padding: 10px 0; }
+    .ul::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right center; transition: transform 200ms var(--ease-out); }
+    .ul:hover::after, .ul:focus-visible::after { transform: scaleX(1); transform-origin: left center; }
+
+    /* ================= HEADER ================= */
+    .site-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+      height: 76px; padding: 0 var(--pad);
+      transition: background-color 300ms var(--ease-out), border-color 300ms var(--ease-out);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      border-bottom: 1px solid rgba(73, 59, 53, 0.8);
+    }
+    .wordmark { font-size: 19px; line-height: 17px; letter-spacing: -0.02em; display: flex; flex-direction: column; }
+    .site-nav { display: flex; align-items: center; gap: 28px; }
+    .site-nav .links { display: none; gap: 28px; font-size: 13px; line-height: 18px; }
+
+    /* ================= HERO ================= */
+    .film { position: relative; }
+    .film-pin { position: relative; height: 100vh; height: 100svh; min-height: 560px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: var(--ground-card); }
+    .motion .film { height: 280vh; }
+    .motion .film-pin { position: sticky; top: 0; }
+    .hero-media { position: absolute; inset: 0; }
+    .hero-media video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+    .hero-media::after {
+      content: ""; position: absolute; inset: 0;
+      background:
+        linear-gradient(0deg, rgba(3,0,3,0.96) 0%, rgba(3,0,3,0.55) 42%, rgba(3,0,3,0.35) 70%, rgba(3,0,3,0.7) 100%);
+    }
+    .hero-body { position: relative; z-index: 2; padding: 140px var(--pad) 0; will-change: opacity, transform; }
+    .hero-title {
+      margin: 0; font-family: var(--font-display); font-weight: 400;
+      font-size: clamp(48px, 7.4vw, 112px); line-height: 0.9; letter-spacing: -0.035em;
+      max-width: 13ch;
+    }
+    .hero-title span { display: block; }
+    .hero-intro { margin: 24px 0 0; max-width: 460px; font-size: 17px; line-height: 26px; color: var(--ink); }
+    .hero-actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-foot {
+      position: relative; z-index: 2; margin-top: 56px;
+      border-top: 1px solid var(--rule);
+      padding: 16px var(--pad) 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .specs { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 11px; line-height: 16px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+    .specs li + li::before { content: "/"; padding: 0 10px; color: var(--acero); }
+    .video-toggle { flex: none; min-height: 44px; min-width: 44px; padding: 0 12px; background: transparent; border: 1px solid var(--rule); color: var(--ink-soft); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: border-color 200ms var(--ease-out), color 200ms var(--ease-out); }
+    .video-toggle:hover { border-color: var(--ink-soft); color: var(--ink); }
+
+    /* ================= CAPÍTULOS ================= */
+    .chapter { padding-top: 96px; }
+    .chapter-head { border-top: 1px solid var(--rule); padding-top: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .chapter-title { margin: 0; font-size: 16px; line-height: 22px; font-weight: 400; }
+    .chapter-title span { display: block; color: var(--ink-soft); }
+    .chapter-sub { font-size: 13px; line-height: 18px; color: var(--ink-soft); }
+    .display { margin: 56px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 34px; letter-spacing: -0.02em; max-width: 16ch; }
+    .lede { margin: 20px 0 0; max-width: 520px; color: var(--ink-soft); }
+
+    .split { margin-top: 48px; display: grid; grid-template-columns: 1fr; gap: 40px; }
+    .photo { position: relative; background: var(--ground-card); overflow: hidden; aspect-ratio: 3 / 4; }
+    .photo img { width: 100%; height: 100%; object-fit: cover; }
+    .photo.wide { aspect-ratio: 4 / 5; }
+    .photo figcaption { position: absolute; left: 0; bottom: 0; padding: 10px 12px; font-size: 11px; line-height: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); background: rgba(3,0,3,0.7); }
+
+    .rows { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+    .row { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding: 20px 0; border-top: 1px solid var(--rule); }
+    .row-label { font-size: 13px; line-height: 22px; color: var(--ink-soft); }
+    .row-body { margin: 0; }
+    .row-body small { display: block; margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--ink-soft); }
+    .row-num { font-family: var(--font-display); font-size: 24px; line-height: 24px; color: var(--ink); }
+
+
+    /* Para quién */
+    .cards { margin-top: 48px; display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--rule); }
+    .card { padding: 24px 0 28px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
+    .card h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 30px; letter-spacing: -0.02em; }
+    .card p { margin: 0; color: var(--ink-soft); }
+    .card .card-link { margin-top: auto; align-self: flex-start; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+
+    /* ================= RESERVAR ================= */
+    .book { margin-top: 48px; display: grid; grid-template-columns: 1fr; gap: 48px; }
+    .facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+    .fact { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+    .fact:nth-child(odd) { padding-right: 12px; }
+    .fact dt { font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+    .fact dd { margin: 6px 0 0; font-size: 16px; line-height: 22px; }
+    .note { margin: 20px 0 0; font-size: 14px; line-height: 20px; color: var(--ink-soft); }
+
+    .flow { border: 1px solid var(--rule); background: var(--ground-card); }
+    .step { margin: 0; padding: 22px 20px; border: 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+    .step legend, .step-label { padding: 0; float: left; width: 100%; display: flex; align-items: baseline; gap: 12px; font-size: 13px; line-height: 18px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 14px; }
+    .step legend b, .step-label b { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+    .step .hint { clear: both; margin: 12px 0 0; font-size: 13px; line-height: 18px; color: var(--ink-soft); }
+    .chips { clear: both; display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { position: relative; }
+    .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .chip span { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--rule); font-size: 14px; transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+    .chip:hover span { border-color: var(--ink-soft); }
+    .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+    .chip input:focus-visible + span { outline: 2px solid var(--crema); outline-offset: 3px; }
+    .ph { color: var(--crema); }
+    .chip input:checked + span.ph { color: var(--ground); }
+    .field { clear: both; display: block; width: 100%; min-height: 48px; padding: 0 14px; background: transparent; border: 1px solid var(--rule); font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .field::placeholder { color: var(--acero); text-transform: none; letter-spacing: 0; }
+    .field:hover { border-color: var(--ink-soft); }
+    .field-plain { text-transform: none; letter-spacing: 0; }
+    .field + .field { margin-top: 8px; }
+    .chip input:disabled + span { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
+    .chip input:disabled { cursor: not-allowed; }
+    .chip span small { margin-left: 6px; font-size: 11px; color: var(--ink-soft); }
+    .chip input:checked + span small { color: var(--ground); }
+    .book-msg { margin: 0; font-size: 14px; line-height: 20px; color: var(--crema); }
+    .book-msg:empty { display: none; }
+    .book-done { padding: 28px 20px; display: flex; flex-direction: column; gap: 16px; }
+    .book-done[hidden] { display: none; }
+    .book-done p { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink-soft); }
+    .book-done .display { color: var(--ink); }
+    .total { padding: 22px 20px; display: flex; flex-direction: column; gap: 16px; }
+    .total-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .total-line span { font-size: 13px; line-height: 18px; color: var(--ink-soft); }
+    .total-line strong { font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 34px; letter-spacing: -0.02em; }
+    .total .btn { width: 100%; }
+    .total .hint { margin: 0; font-size: 13px; line-height: 18px; color: var(--ink-soft); }
+
+    /* ================= FOOTER ================= */
+    .site-footer { margin-top: 120px; border-top: 1px solid var(--rule); }
+    .footer-inner { padding-top: 32px; padding-bottom: 120px; display: grid; grid-template-columns: 1fr; gap: 28px; }
+    .footer-inner p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-soft); }
+    .footer-links { display: flex; flex-direction: column; align-items: flex-start; font-size: 14px; }
+
+    /* Botón fijo en celular */
+    .dock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+      padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+      background: rgba(3,0,3,0.94); border-top: 1px solid var(--rule);
+      transform: translateY(110%); transition: transform 300ms var(--ease-out);
+    }
+    .dock .btn { width: 100%; }
+    .dock.is-on { transform: translateY(0); }
+
+    /* Aparición al hacer scroll */
+    .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
+    .js .reveal.is-in { opacity: 1; transform: none; }
+
+
+    /* ================= MOVIMIENTO (Lenis + scroll) ================= */
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    .lenis.lenis-stopped { overflow: clip; }
+    .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+    .site-header.is-solid { background: rgba(3,0,3,0.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+    /* Capítulos sobre el video */
+    .film-chapters { display: none; list-style: none; margin: 0; padding: 0; position: absolute; z-index: 2; left: var(--pad); right: var(--pad); bottom: 112px; height: 0; }
+    .motion .film-chapters { display: block; }
+    .film-chapters li { position: absolute; left: 0; bottom: 0; max-width: 560px; opacity: 0; will-change: opacity, transform; }
+    .film-chapters .n { font-family: var(--font-display); font-size: 20px; line-height: 20px; color: var(--crema); }
+    .film-chapters .t { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 5.6vw, 84px); line-height: 0.95; letter-spacing: -0.03em; }
+    .film-chapters .d { margin: 14px 0 0; max-width: 400px; color: var(--ink-soft); }
+    .film-steps { display: none; }
+    .motion .film-steps { display: block; flex: 1; }
+    .motion .hero-foot .specs, .motion .hero-foot .video-toggle { display: none; }
+    .film-steps ol { margin: 0 0 12px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 11px; line-height: 16px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .film-steps li { color: var(--ink-soft); opacity: 0.6; transition: color 300ms var(--ease-out), opacity 300ms var(--ease-out); }
+    .film-steps li.is-on { color: var(--crema); opacity: 1; }
+    .film-rail { height: 1px; background: var(--rule); }
+    .film-rail span { display: block; height: 1px; background: var(--crema); transform: scaleX(0); transform-origin: left center; }
+
+    /* Progreso de la página */
+    .progress { display: none; }
+    @media (min-width: 1024px) {
+      .motion .progress { position: fixed; z-index: 25; right: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; mix-blend-mode: difference; }
+    }
+    .progress-n { font-size: 11px; line-height: 14px; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .progress-track { width: 1px; height: 120px; background: rgba(249,247,249,0.25); }
+    .progress-track span { display: block; width: 1px; height: 100%; background: var(--ink); transform: scaleY(0); transform-origin: top center; }
+
+    /* Franja de datos */
+    .strip { overflow: hidden; border-bottom: 1px solid var(--rule); padding: 22px 0; }
+    .strip-track { display: flex; flex-wrap: wrap; justify-content: center; padding: 0 var(--pad); }
+    .motion .strip-track { flex-wrap: nowrap; justify-content: flex-start; width: max-content; padding: 0; will-change: transform; }
+    .strip-track span { font-family: var(--font-display); font-style: italic; font-size: clamp(22px, 2.6vw, 34px); line-height: 1.3; color: var(--ink-soft); white-space: nowrap; padding: 0 22px; }
+    .strip-track i { font-style: normal; color: var(--crema); }
+    .strip-dup { display: none; }
+    .motion .strip-dup { display: contents; }
+
+    /* Manifiesto */
+    .manifesto { padding-top: 96px; }
+    .man-quote { margin: 56px 0 0; max-width: 960px; }
+    .man-text { margin: 0; padding: 0; max-width: 960px; quotes: none; }
+    .man-text::before { content: "\201C"; display: block; height: 0.5em; margin-bottom: 8px; font-family: var(--font-display); font-size: clamp(88px, 10vw, 150px); line-height: 1; color: var(--crema); }
+    .man-text p { margin: 0 0 0.7em; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(26px, 3.4vw, 46px); line-height: 1.2; letter-spacing: -0.015em; }
+    .man-text .w { display: inline-block; }
+    .man-sign { margin: 20px 0 0; display: flex; justify-content: flex-end; align-items: center; gap: 16px; text-align: right; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(20px, 2.2vw, 30px); line-height: 1.2; letter-spacing: -0.015em; }
+    .man-sign::before { content: ""; flex: none; width: 40px; height: 1px; background: var(--crema); }
+    .man-name { color: var(--ink); }
+    .man-role { color: var(--crema); }
+    .stats { margin: 64px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+    .stat { padding: 20px 0 24px; border-bottom: 1px solid var(--rule); }
+    .stat dt { order: 2; font-size: 13px; line-height: 18px; color: var(--ink-soft); }
+    .stat dd { margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(44px, 5vw, 64px); line-height: 1; letter-spacing: -0.03em; }
+    .stat { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+    @media (min-width: 700px) {
+      .manifesto { padding-top: 140px; }
+      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--rule); }
+      .stat { border-bottom: 0; padding-right: 16px; }
+      .stat + .stat { border-left: 1px solid var(--rule); padding-left: 20px; }
+      .film-chapters { bottom: 128px; }
+    }
+
+    /* Fotos: parallax y recorte que se abre */
+    .motion .photo img[data-par] { transform: scale(1.1); will-change: transform; }
+    .motion .photo.clip { clip-path: inset(6% 8% 6% 8%); will-change: clip-path; }
+
+
+    /* Galería: tres columnas que se mueven a distinta velocidad */
+    .gallery { position: relative; overflow: hidden; margin-top: 120px; padding: clamp(40px, 6vw, 96px) var(--pad); }
+    .gallery-grid { max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: clamp(12px, 1.6vw, 22px); align-items: start; }
+    .gallery-col { display: flex; flex-direction: column; gap: clamp(12px, 1.6vw, 22px); }
+    .motion .gallery-col { will-change: transform; }
+    .gallery img { display: block; width: 100%; object-fit: cover; background: var(--ground-card); }
+    .gallery .h-s { height: clamp(150px, 19vw, 280px); }
+    .gallery .h-m { height: clamp(200px, 26vw, 380px); }
+    .gallery .h-l { height: clamp(230px, 30vw, 440px); }
+
+    /* Cierre con la marca grande */
+    .big-mark { margin: 0; padding: 0 var(--pad) 28px; font-family: var(--font-sans); font-weight: 700; font-size: clamp(56px, 15vw, 232px); line-height: 0.86; letter-spacing: -0.045em; color: var(--ink); overflow-wrap: anywhere; }
+    .big-mark span { display: block; }
+    @media (max-width: 699px) { .big-mark { padding-bottom: 96px; } }
+    @media (max-width: 699px) { #experiencia .photo { display: none; } }
+
+    /* ================= ≥ 700 ================= */
+    @media (min-width: 700px) {
+      :root { --pad: 40px; }
+      .site-nav .links { display: flex; }
+      .display { font-size: 48px; line-height: 48px; }
+      .chapter { padding-top: 140px; }
+      .chapter-head { flex-direction: row; justify-content: space-between; align-items: flex-start; }
+      .chapter-sub { text-align: right; max-width: 320px; }
+      .cards { grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--rule); }
+      .card { padding: 28px 24px 32px 0; border-bottom: 0; }
+      .card + .card { border-left: 1px solid var(--rule); padding-left: 24px; }
+      .dock { display: none; }
+      .photo.wide { aspect-ratio: 16 / 9; }
+      .footer-inner { grid-template-columns: 1fr 1fr 1fr; padding-bottom: 48px; }
+    }
+
+    /* ================= ≥ 1024 ================= */
+    @media (min-width: 1024px) {
+      :root { --pad: 62px; }
+      .hero-body { padding-top: 180px; }
+      .hero-foot { margin-top: 80px; }
+      .split { grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+      .split.flip > :first-child { order: 2; }
+      .book { grid-template-columns: 5fr 6fr; gap: 64px; align-items: start; }
+      .row { grid-template-columns: 140px 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .film-steps li { transition: none; }
+      *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+      .js .reveal { opacity: 1; transform: none; }
+    }
+    .groups { padding-top: 64px; }
+    .groups-box { border: 1px solid var(--rule); padding: 32px 24px; display: grid; gap: 32px; }
+    .groups-label { margin: 0; font-size: 13px; line-height: 18px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+    .groups-title { margin: 16px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 34px; letter-spacing: -0.02em; }
+    .groups-text { margin: 16px 0 0; color: var(--ink-soft); max-width: 46ch; }
+    .groups-side { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+    .groups-specs { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; line-height: 18px; color: var(--ink-soft); }
+    .groups-specs span + span::before { content: "·"; margin-right: 16px; color: var(--rule); }
+    .groups-gift { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-soft); }
+    @media (min-width: 1024px) {
+      .groups { padding-top: 96px; }
+      .groups-box { grid-template-columns: 6fr 5fr; gap: 64px; align-items: end; padding: 48px; }
+      .groups-title { font-size: 48px; line-height: 48px; }
+    }
+  </style>
 </head>
 <body>
-<x-dc>
-<helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@300;400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lenis@1.3.25/dist/lenis.min.js"></script>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  html.lenis, html.lenis body { height: auto; }
-  .lenis.lenis-smooth { scroll-behavior: auto !important; }
-  body { margin: 0; background: #f2ece2; color: #1d1511; font-family: 'Geist', sans-serif; -webkit-font-smoothing: antialiased; }
-  ::selection { background: #1d1511; color: #f2ece2; }
-  a { color: inherit; text-decoration: none; }
-  a:hover { color: #a8521f; }
-  input::placeholder { color: #9a8b7e; }
-</style>
-</helmet>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
 
-<div style="background:#f2ece2; color:#1d1511; overflow-x:clip;">
-
-  <!-- NAV -->
-  <nav id="tce-nav" style="position:fixed; top:0; left:0; right:0; z-index:50; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px clamp(16px,4vw,48px); transition:background .35s, border-color .35s, backdrop-filter .35s; border-bottom:1px solid transparent;">
-    <a href="#top" style="font-family:'Instrument Serif',serif; font-size:clamp(19px,2vw,23px); line-height:1; letter-spacing:-0.01em; white-space:nowrap;">The Coffee <span style="font-style:italic;">Experience</span></a>
-    <div style="display:flex; align-items:center; gap:clamp(14px,2.4vw,32px); font-size:14px;">
-      <a href="#propuesta" style="{{ navLink }}">La experiencia</a>
-      <a href="#como-es" style="{{ navLink }}">Cómo es</a>
-      <a href="#preguntas" style="{{ navLink }}">Preguntas</a>
-      <a href="#reservar" onClick="{{ closeMenu }}" style="{{ navCta }}" style-hover="background:#a8521f; color:#f2ece2;">Reservar</a>
-      <button onClick="{{ toggleMenu }}" aria-label="{{ menuLabel }}" aria-expanded="{{ menuOpen }}" style="{{ burgerBtn }}">
-        <span style="{{ bar1 }}"></span>
-        <span style="{{ bar2 }}"></span>
-      </button>
-    </div>
-  </nav>
-
-  <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
-    <div style="position:fixed; inset:0; z-index:49; background:#f2ece2; padding:88px clamp(16px,4vw,48px) 32px; display:flex; flex-direction:column; justify-content:space-between; overflow-y:auto;">
-      <div style="display:flex; flex-direction:column; border-top:1px solid rgba(29,21,17,0.14);">
-        <a href="#propuesta" onClick="{{ closeMenu }}" style="display:flex; align-items:center; justify-content:space-between; min-height:64px; border-bottom:1px solid rgba(29,21,17,0.14); font-family:'Instrument Serif',serif; font-size:34px; line-height:1;">La experiencia <span style="font-family:'Geist',sans-serif; font-size:18px; color:#a8521f;">→</span></a>
-        <a href="#como-es" onClick="{{ closeMenu }}" style="display:flex; align-items:center; justify-content:space-between; min-height:64px; border-bottom:1px solid rgba(29,21,17,0.14); font-family:'Instrument Serif',serif; font-size:34px; line-height:1;">Cómo es <span style="font-family:'Geist',sans-serif; font-size:18px; color:#a8521f;">→</span></a>
-        <a href="#preguntas" onClick="{{ closeMenu }}" style="display:flex; align-items:center; justify-content:space-between; min-height:64px; border-bottom:1px solid rgba(29,21,17,0.14); font-family:'Instrument Serif',serif; font-size:34px; line-height:1;">Preguntas <span style="font-family:'Geist',sans-serif; font-size:18px; color:#a8521f;">→</span></a>
+  <header class="site-header">
+    <a class="wordmark" href="#inicio" aria-label="The Coffee Experience, inicio"><span>the coffee</span><span>experience</span></a>
+    <nav class="site-nav" aria-label="Principal">
+      <div class="links">
+        <a class="ul" href="#experiencia">La experiencia</a>
+        <a class="ul" href="#incluye">Qué incluye</a>
+        <a class="ul" href="#grupos">Grupos</a>
       </div>
-      <div style="display:flex; flex-direction:column; gap:14px; padding-top:32px;">
-        <a href="#reservar" onClick="{{ closeMenu }}" style="display:flex; align-items:center; justify-content:center; min-height:56px; background:#1d1511; color:#f2ece2; border-radius:999px; font-size:16px; font-weight:500;" style-hover="background:#a8521f; color:#f2ece2;">Reservar lugar →</a>
-        <a href="https://wa.me/543794684303" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:center; min-height:44px; font-size:14.5px; color:#4a3d34;">WhatsApp +54 379 468-4303</a>
-      </div>
-    </div>
-  </sc-if>
+      <a class="btn btn-fill btn-sm" href="#reservar">Reservar</a>
+    </nav>
+  </header>
 
-  <!-- 01 HERO -->
-  <section id="top" data-screen-label="Hero" style="padding:clamp(100px,14vh,150px) clamp(16px,4vw,48px) clamp(56px,8vw,110px);">
-    <div style="max-width:1320px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); gap:clamp(36px,5vw,80px); align-items:end;">
-      <div>
-        <div data-reveal="" data-reveal-delay="0" style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#7a6b5f; margin-bottom:clamp(22px,3vw,36px);">Cata de espresso participativa · Palermo, Buenos Aires</div>
-        <h1 data-reveal="" data-reveal-delay="90" style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(46px,6.6vw,108px); line-height:0.96; letter-spacing:-0.022em; margin:0; text-wrap:balance;">Una hora para <span style="font-style:italic; color:#a8521f;">entender</span> el café que tomás todos los días.</h1>
-        <p data-reveal="" data-reveal-delay="180" style="font-size:clamp(16px,1.35vw,19px); line-height:1.6; color:#4a3d34; max-width:44ch; margin:clamp(24px,3vw,36px) 0 0; text-wrap:pretty;">En grupo chico, preparás con tus manos tres espressos manuales, catás tres orígenes —uno de ellos Kopi Luwak— y te vas sabiendo qué buscar en cada taza.</p>
-        <div data-reveal="" data-reveal-delay="260" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:clamp(28px,3.4vw,44px);">
-          <a href="#reservar" style="display:inline-flex; align-items:center; gap:10px; background:#1d1511; color:#f2ece2; padding:16px 26px; border-radius:999px; font-size:15px; font-weight:500;" style-hover="background:#a8521f; color:#f2ece2;">Reservar lugar <span>→</span></a>
-          <a href="#como-es" style="display:inline-flex; align-items:center; padding:15px 24px; border-radius:999px; border:1px solid rgba(29,21,17,0.22); font-size:15px;" style-hover="border-color:#a8521f; color:#a8521f;">Cómo es la hora</a>
-        </div>
-        <div data-reveal="" data-reveal-delay="340" style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:clamp(40px,5vw,64px); padding-top:22px; border-top:1px solid rgba(29,21,17,0.16); max-width:520px;">
-          <div><div style="font-family:'Instrument Serif',serif; font-size:clamp(26px,2.6vw,34px); line-height:1;">60 min</div><div style="font-size:13px; color:#7a6b5f; margin-top:6px;">de experiencia</div></div>
-          <div><div style="font-family:'Instrument Serif',serif; font-size:clamp(26px,2.6vw,34px); line-height:1;">6 máx.</div><div style="font-size:13px; color:#7a6b5f; margin-top:6px;">personas por sesión</div></div>
-          <div><div style="font-family:'Instrument Serif',serif; font-size:clamp(26px,2.6vw,34px); line-height:1;">${{ priceFmt }}</div><div style="font-size:13px; color:#7a6b5f; margin-top:6px;">por persona</div></div>
-        </div>
-      </div>
-
-      <div data-reveal="" data-reveal-delay="160" style="position:relative;">
-        <div style="position:relative; aspect-ratio:4/5; max-height:80vh; width:100%; border-radius:clamp(14px,1.6vw,22px); overflow:hidden; background:#1d1511 url('assets/flair3.jpeg') center/cover;">
-          <video id="tce2-video" autoplay="" muted="" loop="" playsinline="" preload="auto" poster="assets/flair3.jpeg" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;">
-            <source src="assets/hero.mp4" type="video/mp4">
+  <main id="contenido">
+    <!-- HERO: el video avanza con el scroll y cuenta los 4 pasos -->
+    <section class="film" id="inicio" aria-labelledby="hero-title">
+      <div class="film-pin">
+        <div class="hero-media">
+          <video id="hero-video" muted playsinline preload="auto" poster="assets/video/extraccion-poster.webp" aria-hidden="true">
+            <source src="assets/video/extraccion-scrub-hd.mp4" type="video/mp4">
           </video>
         </div>
-        <a href="#reservar" style="position:absolute; left:clamp(-14px,-1.4vw,-8px); bottom:clamp(18px,3vw,36px); background:#faf6ef; color:#1d1511; border-radius:14px; padding:14px 18px; box-shadow:0 18px 40px -18px rgba(29,21,17,0.45); display:flex; flex-direction:column; gap:4px; min-width:200px;" style-hover="color:#1d1511;">
-          <span style="font-family:'Geist Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:#a8521f; display:flex; align-items:center; gap:8px;"><span style="width:7px; height:7px; border-radius:50%; background:#a8521f;"></span>Próxima sesión</span>
-          <span style="font-family:'Instrument Serif',serif; font-size:22px; line-height:1.1;">{{ nextLabel }}</span>
-          <span style="font-size:12.5px; color:#7a6b5f;">{{ nextSub }}</span>
-        </a>
+        <div class="hero-body" id="hero-copy">
+          <h1 class="hero-title" id="hero-title"><span>Coffee,</span><span>experienced differently.</span></h1>
+          <div class="hero-actions">
+            <a class="btn btn-fill" href="#reservar">Reservar tu lugar</a>
+            <a class="btn btn-line" href="#experiencia">Ver la experiencia</a>
+          </div>
+        </div>
+        <ol class="film-chapters" id="chapters" aria-hidden="true">
+          <li><p class="t">Slow coffee</p><p class="d">Viví la experiencia de ser un home barista de especialidad, sin apuro.</p></li>
+          <li><p class="t">Experimental</p><p class="d">Molés, nivelás y extraés. Te invitamos a participar de todo el proceso.</p></li>
+          <li><p class="t">Tasting</p><p class="d">Tres espressos de orígenes distintos, que no vas a encontrar en cualquier cafetería.</p></li>
+          <li><p class="t">With friends</p><p class="d">No es una cafetería: es para venir a disfrutar un rato con personas que comparten la misma pasión.</p></li>
+        </ol>
+        <div class="hero-foot">
+          <ul class="specs" aria-label="Datos de la sesión">
+            <li>90 minutos</li><li>3 espressos</li><li>Pastelería fresca</li><li>Hasta 6 personas</li>
+          </ul>
+          <div class="film-steps" aria-hidden="true">
+            <ol id="film-steps"><li>Slow coffee</li><li>Experimental</li><li>Tasting</li><li>With friends</li></ol>
+            <div class="film-rail"><span id="film-rail"></span></div>
+          </div>
+          <button class="video-toggle" id="video-toggle" type="button" hidden>Pausar video</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Franja de datos -->
+    <div class="strip" aria-hidden="true">
+      <div class="strip-track" id="strip">
+        <span>90 minutos <i>·</i></span><span>3 espressos <i>·</i></span><span>Pastelería fresca <i>·</i></span><span>Hasta 6 personas <i>·</i></span><span>Flair 58+ <i>·</i></span><span>Hablar, tocar, experimentar <i>·</i></span><span>Solo con reserva <i>·</i></span>
+        <span class="strip-dup"><span>90 minutos <i>·</i></span><span>3 espressos <i>·</i></span><span>Pastelería fresca <i>·</i></span><span>Hasta 6 personas <i>·</i></span><span>Flair 58+ <i>·</i></span><span>Hablar, tocar, experimentar <i>·</i></span><span>Solo con reserva <i>·</i></span></span>
       </div>
     </div>
-  </section>
 
-  <!-- 02 PROPUESTA -->
-  <section id="propuesta" data-screen-label="Propuesta" style="padding:clamp(70px,10vw,150px) clamp(16px,4vw,48px); border-top:1px solid rgba(29,21,17,0.12);">
-    <div style="max-width:1320px; margin:0 auto;">
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:clamp(24px,5vw,80px); align-items:end; margin-bottom:clamp(48px,7vw,100px);">
-        <h2 data-reveal="" style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(40px,5.4vw,84px); line-height:0.98; letter-spacing:-0.02em; margin:0; text-wrap:balance;">No es una clase. <span style="font-style:italic; color:#7a6b5f;">Tampoco una cafetería.</span></h2>
-        <p data-reveal="" data-reveal-delay="100" style="font-size:clamp(16px,1.35vw,19px); line-height:1.6; color:#4a3d34; max-width:44ch; margin:0; text-wrap:pretty;">Es lo que pasa en el medio: una hora en grupo chico donde el café deja de ser automático. Lo preparás, lo comparás y lo entendés — y eso cambia cómo lo vas a tomar de acá en adelante.</p>
+    <!-- LA HISTORIA -->
+    <section class="manifesto col" id="historia" aria-labelledby="man-title">
+      <div class="chapter-head">
+        <h2 class="chapter-title" id="man-title">La historia<span>/ Por qué la Flair</span></h2>
+        <p class="chapter-sub">Contada en primera persona</p>
       </div>
+      <figure class="man-quote">
+      <blockquote class="man-text" id="man">
+        <p>Empecé como casi todos: con una cafetera presurizada, fácil de usar, que hacía todo sola.</p>
+        <p>Pero tenía muy buen café en las manos y la taza no estaba a la altura. Así que empecé a modificar mi propia cafetera: le cambié cosas, corté, rompí y seguí probando.</p>
+        <p>Todo eso terminó en una Flair, de las pocas que hay en Argentina y la forma más completa que encontré de sacarle hasta el último gramo de sabor a un café. Me moría por tenerla, y ahora quiero compartirla con vos.</p>
+      </blockquote>
+      <figcaption class="man-sign"><span><span class="man-name">Leandro Conti</span><span class="man-role">, home barista</span></span></figcaption>
+      </figure>
+      <dl class="stats">
+        <div class="stat"><dt>minutos en la barra</dt><dd>90</dd></div>
+        <div class="stat"><dt>espressos preparados en conjunto</dt><dd>3</dd></div>
+        <div class="stat"><dt>personas como máximo</dt><dd>6</dd></div>
+        <div class="stat"><dt>Flair 58+, de palanca</dt><dd>1</dd></div>
+      </dl>
+    </section>
 
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:clamp(32px,5vw,80px); align-items:start;">
-        <div data-reveal="" style="aspect-ratio:4/5; border-radius:clamp(14px,1.6vw,22px); background:url('assets/flair5.jpeg') center/cover; position:relative; overflow:hidden;">
-          <div style="position:absolute; left:16px; bottom:16px; font-family:'Geist Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:#f2ece2; background:rgba(29,21,17,0.55); backdrop-filter:blur(6px); padding:7px 11px; border-radius:999px;">Buenos Aires, desde la ventana de la sala</div>
+    <!-- 01 LA EXPERIENCIA -->
+    <section class="chapter col" id="experiencia" aria-labelledby="exp-title">
+      <div class="chapter-head">
+        <h2 class="chapter-title" id="exp-title">01<span>/ La experiencia</span></h2>
+        <p class="chapter-sub">4 pasos · 3 espressos · 90 minutos</p>
+      </div>
+      <div class="split">
+        <div class="reveal">
+          <p class="display">Para hablar, tocar y experimentar.</p>
+          <p class="lede">Una barra, luz baja y una Flair 58+, una máquina de espresso de palanca. Es una experiencia participativa: tocás la máquina, preguntás, probás y conversás con quienes comparten la barra. Durante una hora y media preparamos en conjunto tres espressos de orígenes distintos, en un grupo de hasta 6 personas.</p>
+          <ol class="rows" style="margin-top:40px">
+            <li class="row"><span class="row-num">01</span><p class="row-body">Llegada<small>Bienvenida en la barra.</small></p></li>
+            <li class="row"><span class="row-num">02</span><p class="row-body">Preparación<small>La Flair 58+ de cerca. La tocás y preguntás lo que quieras.</small></p></li>
+            <li class="row"><span class="row-num">03</span><p class="row-body">Tus espressos<small>Tres espressos, de orígenes distintos, preparados en conjunto. Se vale experimentar.</small></p></li>
+            <li class="row"><span class="row-num">04</span><p class="row-body">Cata<small>Se prueba lo preparado, con pastelería, y se charla sobre cada taza.</small></p></li>
+          </ol>
         </div>
-        <div style="display:flex; flex-direction:column;">
-          <div data-reveal="" style="display:grid; grid-template-columns:56px minmax(0,1fr); gap:16px; padding:clamp(24px,3vw,36px) 0; border-top:1px solid rgba(29,21,17,0.16);">
-            <span style="font-family:'Instrument Serif',serif; font-style:italic; font-size:26px; color:#a8521f; line-height:1;">i.</span>
-            <div>
-              <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(28px,2.8vw,40px); line-height:1.02; letter-spacing:-0.01em; margin:0 0 12px;">Lo hacés vos</h3>
-              <p style="font-size:16px; line-height:1.62; color:#4a3d34; margin:0; max-width:46ch;">Molés, preparás y extraés tus propios shots, con guía en cada paso. No hace falta saber nada de café: solo ganas de meter las manos.</p>
-            </div>
-          </div>
-          <div data-reveal="" style="display:grid; grid-template-columns:56px minmax(0,1fr); gap:16px; padding:clamp(24px,3vw,36px) 0; border-top:1px solid rgba(29,21,17,0.16);">
-            <span style="font-family:'Instrument Serif',serif; font-style:italic; font-size:26px; color:#a8521f; line-height:1;">ii.</span>
-            <div>
-              <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(28px,2.8vw,40px); line-height:1.02; letter-spacing:-0.01em; margin:0 0 12px;">Aprendés a probar</h3>
-              <p style="font-size:16px; line-height:1.62; color:#4a3d34; margin:0; max-width:46ch;">Tres orígenes lado a lado para que distingas acidez, dulzor y cuerpo con tu propio paladar. Es la parte que te llevás a cualquier café del mundo.</p>
-            </div>
-          </div>
-          <div data-reveal="" style="display:grid; grid-template-columns:56px minmax(0,1fr); gap:16px; padding:clamp(24px,3vw,36px) 0; border-top:1px solid rgba(29,21,17,0.16);">
-            <span style="font-family:'Instrument Serif',serif; font-style:italic; font-size:26px; color:#a8521f; line-height:1;">iii.</span>
-            <div>
-              <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(28px,2.8vw,40px); line-height:1.02; letter-spacing:-0.01em; margin:0 0 12px;">Probás lo que no se consigue</h3>
-              <p style="font-size:16px; line-height:1.62; color:#4a3d34; margin:0; max-width:46ch;">Una de las tres tazas es Kopi Luwak, uno de los cafés más raros del mundo. Incluido en la sesión.</p>
-            </div>
-          </div>
-          <div data-reveal="" style="display:grid; grid-template-columns:56px minmax(0,1fr); gap:16px; padding:clamp(24px,3vw,36px) 0; border-top:1px solid rgba(29,21,17,0.16); border-bottom:1px solid rgba(29,21,17,0.16);">
-            <span style="font-family:'Instrument Serif',serif; font-style:italic; font-size:26px; color:#a8521f; line-height:1;">iv.</span>
-            <div>
-              <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(28px,2.8vw,40px); line-height:1.02; letter-spacing:-0.01em; margin:0 0 12px;">Lo compartís</h3>
-              <p style="font-size:16px; line-height:1.62; color:#4a3d34; margin:0; max-width:46ch;">Seis personas como máximo, charla de mesa y pastelería fresca. Un plan para ir solo, en pareja o con amigos.</p>
-            </div>
-          </div>
+        <figure class="photo reveal" style="margin:0">
+          <img data-par src="assets/img/propias/clave-baja/manos-1200.webp" srcset="assets/img/propias/clave-baja/manos-640.webp 640w, assets/img/propias/clave-baja/manos-1200.webp 960w" sizes="(min-width:1024px) 50vw, 100vw" width="960" height="1280" alt="Manos sobre la palanca de la Flair 58+ durante una extracción" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <!-- GALERÍA -->
+    <section class="gallery" id="galeria" aria-label="Fotos de la barra">
+      <div class="gallery-grid" id="gallery">
+        <div class="gallery-col">
+          <img class="h-m" src="assets/img/propias/manos-1200.webp" srcset="assets/img/propias/manos-640.webp 640w, assets/img/propias/manos-1200.webp 1200w" sizes="(min-width:700px) 33vw, 100vw" alt="Manos cargando el café molido en el portafiltro" loading="lazy" style="object-position:center">
+          <img class="h-s" src="assets/img/propias/molinillo-1200.webp" srcset="assets/img/propias/molinillo-640.webp 640w, assets/img/propias/molinillo-1200.webp 1200w" sizes="(min-width:700px) 33vw, 100vw" alt="Molinillo manual junto a la Flair 58+" loading="lazy" style="object-position:center">
         </div>
+        <div class="gallery-col">
+          <img class="h-s" src="assets/img/propias/pastilla-1200.webp" srcset="assets/img/propias/pastilla-640.webp 640w, assets/img/propias/pastilla-1200.webp 1200w" sizes="(min-width:700px) 33vw, 100vw" alt="Portafiltro con el café nivelado" loading="lazy" style="object-position:center">
+          <img class="h-l" src="assets/img/propias/vaso-ciudad-1200.webp" srcset="assets/img/propias/vaso-ciudad-640.webp 640w, assets/img/propias/vaso-ciudad-1200.webp 1200w" sizes="(min-width:700px) 33vw, 100vw" alt="Jarrita de vidrio con espresso frente a la ventana" loading="lazy" style="object-position:center 60%">
+        </div>
+        <div class="gallery-col">
+          <img class="h-l" src="assets/img/propias/extraccion-1200.webp" srcset="assets/img/propias/extraccion-640.webp 640w, assets/img/propias/extraccion-1200.webp 1200w" sizes="(min-width:700px) 33vw, 100vw" alt="Espresso cayendo de la Flair 58+ a la jarrita" loading="lazy" style="object-position:center">
+          <img class="h-s" src="assets/img/propias/granos-1200.webp" srcset="assets/img/propias/granos-640.webp 640w, assets/img/propias/granos-1200.webp 1200w" sizes="(min-width:700px) 33vw, 100vw" alt="Granos de café en la mano" loading="lazy" style="object-position:center">
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 QUÉ INCLUYE -->
+    <section class="chapter col" id="incluye" aria-labelledby="inc-title">
+      <div class="chapter-head">
+        <h2 class="chapter-title" id="inc-title">02<span>/ Qué incluye</span></h2>
+        <p class="chapter-sub">Lo que entra en los 90 minutos</p>
+      </div>
+      <div class="split flip">
+        <div class="reveal">
+          <p class="display">Tres orígenes, tres espressos.</p>
+          <ul class="rows" style="margin-top:40px">
+            <li class="row"><span class="row-label">Formato</span><p class="row-body">Participativo<small>Se habla, se toca y se experimenta.</small></p></li>
+            <li class="row"><span class="row-label">Duración</span><p class="row-body">90 minutos</p></li>
+            <li class="row"><span class="row-label">Grupo</span><p class="row-body">Hasta 6 personas<small>También podés venir solo.</small></p></li>
+            <li class="row"><span class="row-label">Espressos</span><p class="row-body">Tres, preparados en conjunto en la Flair 58+</p></li>
+            <li class="row"><span class="row-label">Café</span><p class="row-body">Orígenes distintos, para comparar en la cata</p></li>
+            <li class="row"><span class="row-label">Pastelería</span><p class="row-body">Fresca, para acompañar la cata</p></li>
+            <!-- Detalle removible: cuando se termine el stock, borrar esta fila y nada más. -->
+            <li class="row" data-removible="kopi-luwak"><span class="row-label">Extra</span><p class="row-body">Kopi Luwak incluido, mientras haya stock</p></li>
+          </ul>
+        </div>
+        <figure class="photo reveal" style="margin:0">
+          <img data-par src="assets/img/propias/clave-baja/extraccion-1200.webp" srcset="assets/img/propias/clave-baja/extraccion-640.webp 640w, assets/img/propias/clave-baja/extraccion-1200.webp 960w" sizes="(min-width:1024px) 50vw, 100vw" width="960" height="1280" alt="Espresso cayendo de la Flair 58+ a la taza" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <!-- 03 RESERVAR -->
+    <section class="chapter col" id="reservar" aria-labelledby="res-title">
+      <div class="chapter-head">
+        <h2 class="chapter-title" id="res-title">03<span>/ Reservar</span></h2>
+        <p class="chapter-sub">Solo con reserva · Confirmación por WhatsApp</p>
+      </div>
+      <div class="book">
+        <div class="reveal">
+          <p class="display">Reservá tu lugar en la barra.</p>
+          <dl class="facts" style="margin-top:40px">
+            <div class="fact"><dt>Precio</dt><dd id="fact-price">$50.000 por persona</dd></div>
+            <div class="fact"><dt>Duración</dt><dd>90 minutos</dd></div>
+            <div class="fact"><dt>Cupo</dt><dd>Hasta 6 personas</dd></div>
+          </dl>
+          <p class="note">La dirección exacta se envía por WhatsApp al confirmar tu reserva.</p>
+        </div>
+
+        <div class="flow reveal">
+        <form id="booking" novalidate>
+          <fieldset class="step">
+            <legend><b>01</b> Fecha</legend>
+            <div class="chips" id="dates"><span class="hint" style="margin:0">Cargando fechas…</span></div>
+            <p class="hint" id="dates-hint">Solo días con lugar, tomados de la planilla de reservas.</p>
+          </fieldset>
+          <fieldset class="step">
+            <legend><b>02</b> Horario</legend>
+            <div class="chips" id="times"></div>
+            <p class="hint">Cada sesión dura 90 minutos.</p>
+          </fieldset>
+          <fieldset class="step">
+            <legend><b>03</b> Personas</legend>
+            <div class="chips" id="people">
+              <label class="chip"><input type="radio" name="personas" value="1" checked><span>1</span></label>
+              <label class="chip"><input type="radio" name="personas" value="2"><span>2</span></label>
+              <label class="chip"><input type="radio" name="personas" value="3"><span>3</span></label>
+              <label class="chip"><input type="radio" name="personas" value="4"><span>4</span></label>
+              <label class="chip"><input type="radio" name="personas" value="5"><span>5</span></label>
+              <label class="chip"><input type="radio" name="personas" value="6"><span>6</span></label>
+            </div>
+            <p class="hint">Más de 6: <a class="ul" href="https://wa.me/543794684303?text=Hola%2C%20quiero%20consultar%20por%20un%20grupo%20o%20evento" target="_blank" rel="noopener">sesión privada</a>.</p>
+          </fieldset>
+          <div class="step">
+            <label class="step-label" for="codigo"><b>04</b> Código de descuento</label>
+            <input class="field" id="codigo" name="codigo" type="text" autocomplete="off" spellcheck="false" placeholder="Opcional">
+          </div>
+          <div class="step">
+            <label class="step-label" for="nombre"><b>05</b> Tus datos</label>
+            <input class="field field-plain" id="nombre" name="nombre" type="text" autocomplete="name" placeholder="Nombre">
+            <input class="field field-plain" id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="WhatsApp, con código de área">
+            <input class="field field-plain" id="email" name="email" type="email" autocomplete="email" placeholder="Email (opcional)">
+          </div>
+          <div class="total">
+            <div class="total-line"><span id="total-label">Total, 1 persona</span><strong id="total" aria-live="polite">$50.000</strong></div>
+            <p class="book-msg" id="book-msg" role="alert"></p>
+            <button class="btn btn-fill" id="send" type="submit">Reservar</button>
+            <p class="hint" id="send-hint">Sin cargo hoy. Te confirmamos por WhatsApp con la dirección.</p>
+            <a class="ul hint" id="wa-alt" href="https://wa.me/543794684303?text=Hola%2C%20quiero%20reservar%20una%20sesi%C3%B3n" target="_blank" rel="noopener">O pedí tu lugar por WhatsApp</a>
+          </div>
+        </form>
+        <div class="book-done" id="book-done" hidden>
+          <p class="display" id="done-title">Listo.</p>
+          <p id="done-text"></p>
+          <p>Te escribimos por WhatsApp con la dirección exacta y cómo llegar.</p>
+          <button class="btn btn-line" id="book-again" type="button">Hacer otra reserva</button>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRUPOS: oferta simple, después de la reserva -->
+    <section class="col groups" id="grupos" aria-labelledby="grp-title">
+      <div class="groups-box reveal">
+        <div>
+          <p class="groups-label">Grupos y regalos</p>
+          <h2 class="groups-title" id="grp-title">¿Son más de 6?</h2>
+          <p class="groups-text">Armamos una sesión privada para tu grupo, tu equipo o tu empresa. Fecha y formato se coordinan por WhatsApp.</p>
+        </div>
+        <div class="groups-side">
+          <p class="groups-specs"><span>Sesión privada</span><span>Fecha a coordinar</span><span>Por WhatsApp</span></p>
+          <a class="btn btn-line" href="https://wa.me/543794684303?text=Hola%2C%20quiero%20consultar%20por%20un%20grupo%20o%20evento" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+          <p class="groups-gift">¿Querés regalar una sesión? <a class="ul" href="https://wa.me/543794684303?text=Hola%2C%20quiero%20regalar%20una%20sesi%C3%B3n" target="_blank" rel="noopener">Lo coordinamos por WhatsApp</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="col footer-inner">
+      <a class="wordmark" href="#inicio" aria-label="The Coffee Experience, volver arriba"><span>the coffee</span><span>experience</span></a>
+      <p>Una experiencia de espresso de 90 minutos en la Flair 58+. Solo con reserva. La dirección exacta se envía por WhatsApp.</p>
+      <div class="footer-links">
+        <a class="ul" href="https://wa.me/543794684303" target="_blank" rel="noopener">WhatsApp +54 379 468-4303</a>
+        <a class="ul" href="https://instagram.com/the.coffeeexperience" target="_blank" rel="noopener">Instagram @the.coffeeexperience</a>
       </div>
     </div>
-  </section>
-
-  <!-- 03 CÓMO ES LA HORA -->
-  <section id="como-es" data-screen-label="Cómo es" style="background:#e9e1d4; padding:clamp(70px,10vw,150px) clamp(16px,4vw,48px);">
-    <div style="max-width:1320px; margin:0 auto;">
-      <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:clamp(40px,6vw,80px);">
-        <h2 data-reveal="" style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(40px,5.4vw,84px); line-height:0.98; letter-spacing:-0.02em; margin:0;">Cómo es <span style="font-style:italic;">la hora</span></h2>
-        <p data-reveal="" style="font-size:16px; line-height:1.6; color:#4a3d34; max-width:36ch; margin:0;">Cuatro momentos, de la bolsa de granos a la última taza.</p>
-      </div>
-
-      <div style="display:grid; grid-template-columns:{{ agendaCols }}; gap:clamp(32px,5vw,80px); align-items:start;">
-        <div style="{{ stickyCol }}">
-          <div style="position:relative; aspect-ratio:4/5; max-height:76vh; border-radius:clamp(14px,1.6vw,22px); overflow:hidden; background:#1d1511;">
-            <div data-agimg="" style="position:absolute; inset:0; background:url('assets/flair4.jpeg') center/cover; opacity:1; transition:opacity .7s ease, transform 1.2s ease;"></div>
-            <div data-agimg="" style="position:absolute; inset:0; background:url('assets/flair1.jpeg') center/cover; opacity:0; transform:scale(1.04); transition:opacity .7s ease, transform 1.2s ease;"></div>
-            <div data-agimg="" style="position:absolute; inset:0; background:url('assets/flair3.jpeg') center/cover; opacity:0; transform:scale(1.04); transition:opacity .7s ease, transform 1.2s ease;"></div>
-            <div data-agimg="" style="position:absolute; inset:0; background:url('assets/flair6.jpeg') center/cover; opacity:0; transform:scale(1.04); transition:opacity .7s ease, transform 1.2s ease;"></div>
-            <div style="position:absolute; right:16px; bottom:16px; font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#f2ece2; background:rgba(29,21,17,0.55); backdrop-filter:blur(6px); padding:7px 11px; border-radius:999px;"><span id="ag-count">01</span> / 04</div>
-          </div>
-        </div>
-
-        <div style="display:flex; flex-direction:column;">
-          <div data-step="" style="{{ stepBox }}">
-            <div style="{{ inlineImg }}"><div style="width:100%; aspect-ratio:4/3; border-radius:16px; background:#1d1511 url('assets/flair4.jpeg') center/cover;"></div></div>
-            <div style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.08em; color:#a8521f; margin-bottom:14px;">01 — Al llegar</div>
-            <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(32px,3.6vw,54px); line-height:1; letter-spacing:-0.015em; margin:0 0 16px;">Conocés los tres cafés</h3>
-            <p style="font-size:17px; line-height:1.62; color:#4a3d34; margin:0; max-width:42ch;">Te contamos de dónde viene cada uno y qué vas a buscar en la taza. Arrancamos por lo más simple: oler los granos.</p>
-          </div>
-          <div data-step="" style="{{ stepBox }}">
-            <div style="{{ inlineImg }}"><div style="width:100%; aspect-ratio:4/3; border-radius:16px; background:#1d1511 url('assets/flair1.jpeg') center/cover;"></div></div>
-            <div style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.08em; color:#a8521f; margin-bottom:14px;">02 — Manos a la obra</div>
-            <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(32px,3.6vw,54px); line-height:1; letter-spacing:-0.015em; margin:0 0 16px;">Molés y preparás</h3>
-            <p style="font-size:17px; line-height:1.62; color:#4a3d34; margin:0; max-width:42ch;">Pesás la dosis, molés y armás la canasta. Es el paso que nadie ve en una cafetería, y el que más define el sabor.</p>
-          </div>
-          <div data-step="" style="{{ stepBox }}">
-            <div style="{{ inlineImg }}"><div style="width:100%; aspect-ratio:4/3; border-radius:16px; background:#1d1511 url('assets/flair3.jpeg') center/cover;"></div></div>
-            <div style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.08em; color:#a8521f; margin-bottom:14px;">03 — Tu shot</div>
-            <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(32px,3.6vw,54px); line-height:1; letter-spacing:-0.015em; margin:0 0 16px;">Extraés tu espresso</h3>
-            <p style="font-size:17px; line-height:1.62; color:#4a3d34; margin:0; max-width:42ch;">A mano, en una Flair 58+ — una de las dos que hay en el país. Sin motor ni botones: la presión la ponés vos y ves cómo cambia el resultado.</p>
-          </div>
-          <div data-step="" style="{{ stepBox }}">
-            <div style="{{ inlineImg }}"><div style="width:100%; aspect-ratio:4/3; border-radius:16px; background:#1d1511 url('assets/flair6.jpeg') center/cover;"></div></div>
-            <div style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.08em; color:#a8521f; margin-bottom:14px;">04 — La cata</div>
-            <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(32px,3.6vw,54px); line-height:1; letter-spacing:-0.015em; margin:0 0 16px;">Comparás y charlamos</h3>
-            <p style="font-size:17px; line-height:1.62; color:#4a3d34; margin:0; max-width:42ch;">Las tres tazas lado a lado, con pastelería fresca. Cerramos con preguntas y recomendaciones para seguir en casa.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 KOPI LUWAK -->
-  <section id="luwak" data-screen-label="Kopi Luwak" style="background:#1d1511; color:#efe6d8; padding:clamp(80px,11vw,170px) clamp(16px,4vw,48px);">
-    <div style="max-width:1320px; margin:0 auto;">
-      <div data-reveal="" style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#d99a5b; margin-bottom:clamp(20px,3vw,32px);">Incluido en tu sesión</div>
-      <h2 data-reveal="" style="font-family:'Instrument Serif',serif; font-weight:400; font-style:italic; font-size:clamp(68px,13vw,220px); line-height:0.86; letter-spacing:-0.03em; margin:0 0 clamp(40px,6vw,80px);">Kopi Luwak</h2>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); gap:clamp(32px,5vw,80px); align-items:start;">
-        <p data-reveal="" style="font-family:'Instrument Serif',serif; font-size:clamp(24px,2.4vw,34px); line-height:1.25; margin:0; max-width:26ch; text-wrap:pretty;">Uno de los cafés más raros y caros del mundo. Lo servimos al lado de otros dos orígenes para que lo pruebes en contexto y saques tus propias conclusiones.</p>
-        <div data-reveal="" style="display:flex; flex-direction:column;">
-          <div style="display:grid; grid-template-columns:minmax(0,150px) minmax(0,1fr); gap:20px; padding:18px 0; border-top:1px solid rgba(239,230,216,0.18);">
-            <span style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:#b5a796;">Origen</span>
-            <span style="font-size:16px; line-height:1.55;">Islas de Indonesia</span>
-          </div>
-          <div style="display:grid; grid-template-columns:minmax(0,150px) minmax(0,1fr); gap:20px; padding:18px 0; border-top:1px solid rgba(239,230,216,0.18);">
-            <span style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:#b5a796;">Producción</span>
-            <span style="font-size:16px; line-height:1.55;">Cantidades mínimas, en lotes chicos que se terminan</span>
-          </div>
-          <div style="display:grid; grid-template-columns:minmax(0,150px) minmax(0,1fr); gap:20px; padding:18px 0; border-top:1px solid rgba(239,230,216,0.18);">
-            <span style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:#b5a796;">En tu sesión</span>
-            <span style="font-size:16px; line-height:1.55;">1 de las 3 tazas, sin cargo extra</span>
-          </div>
-          <div style="display:grid; grid-template-columns:minmax(0,150px) minmax(0,1fr); gap:20px; padding:18px 0; border-top:1px solid rgba(239,230,216,0.18); border-bottom:1px solid rgba(239,230,216,0.18);">
-            <span style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:#b5a796;">Disponibilidad</span>
-            <span style="font-size:16px; line-height:1.55;">Sujeta a stock</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 05 PARA QUIÉN -->
-  <section data-screen-label="Para quién" style="padding:clamp(70px,10vw,150px) clamp(16px,4vw,48px);">
-    <div style="max-width:1320px; margin:0 auto;">
-      <h2 data-reveal="" style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(40px,5.4vw,84px); line-height:0.98; letter-spacing:-0.02em; margin:0 0 clamp(40px,6vw,72px);">Un plan <span style="font-style:italic;">para…</span></h2>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:clamp(14px,1.6vw,22px);">
-        <div data-reveal="" style="background:#faf6ef; border-radius:clamp(14px,1.6vw,22px); padding:clamp(24px,3vw,40px); display:flex; flex-direction:column; gap:16px; min-height:300px;">
-          <span style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#a8521f;">Vos</span>
-          <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(28px,2.6vw,38px); line-height:1.05; margin:0;">Si te gusta el café y querés ir más allá</h3>
-          <p style="font-size:16px; line-height:1.6; color:#4a3d34; margin:0;">Para dejar de pedir “un cortado” por costumbre y empezar a elegir. Podés venir solo: las sesiones son compartidas.</p>
-        </div>
-        <div data-reveal="" data-reveal-delay="80" style="background:#faf6ef; border-radius:clamp(14px,1.6vw,22px); padding:clamp(24px,3vw,40px); display:flex; flex-direction:column; gap:16px; min-height:300px;">
-          <span style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#a8521f;">Regalar</span>
-          <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(28px,2.6vw,38px); line-height:1.05; margin:0;">Una experiencia en vez de un objeto</h3>
-          <p style="font-size:16px; line-height:1.6; color:#4a3d34; margin:0;">Reservás vos, la vive quien quieras. Ideal para el que ya tiene todo menos una buena historia de café.</p>
-        </div>
-        <div data-reveal="" data-reveal-delay="160" style="background:#1d1511; color:#efe6d8; border-radius:clamp(14px,1.6vw,22px); padding:clamp(24px,3vw,40px); display:flex; flex-direction:column; gap:16px; min-height:300px;">
-          <span style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#d99a5b;">Grupos y empresas</span>
-          <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(28px,2.6vw,38px); line-height:1.05; margin:0;">Más de 6, cumpleaños o eventos de marca</h3>
-          <p style="font-size:16px; line-height:1.6; color:#c9bcab; margin:0;">Sesiones privadas a medida, en nuestra sala o donde nos digas.</p>
-          <a href="https://wa.me/543794684303?text=Hola%2C%20quiero%20consultar%20por%20un%20grupo%20o%20evento" target="_blank" rel="noopener" style="margin-top:auto; align-self:flex-start; background:#efe6d8; color:#1d1511; padding:13px 20px; border-radius:999px; font-size:14.5px; font-weight:500;" style-hover="background:#d99a5b; color:#1d1511;">Consultar por WhatsApp →</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 06 RESERVAR -->
-  <section id="reservar" data-screen-label="Reservar" style="padding:clamp(40px,6vw,90px) clamp(16px,4vw,48px) clamp(70px,10vw,150px);">
-    <div style="max-width:1320px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:clamp(32px,5vw,80px); align-items:start;">
-      <div>
-        <h2 data-reveal="" style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(44px,6vw,96px); line-height:0.95; letter-spacing:-0.02em; margin:0 0 24px;">Reservá <span style="font-style:italic; color:#a8521f;">tu lugar</span></h2>
-        <p data-reveal="" style="font-size:clamp(16px,1.3vw,18px); line-height:1.6; color:#4a3d34; max-width:40ch; margin:0 0 clamp(28px,4vw,44px);">Elegí fecha y horario. Te confirmamos por WhatsApp con la dirección exacta en Palermo.</p>
-        <div data-reveal="" style="display:flex; flex-direction:column; gap:0; border-top:1px solid rgba(29,21,17,0.16); max-width:480px;">
-          <div style="display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid rgba(29,21,17,0.16); font-size:15.5px;"><span>3 espressos de origen único, hechos por vos</span><span style="color:#7a6b5f;">✓</span></div>
-          <div style="display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid rgba(29,21,17,0.16); font-size:15.5px;"><span>Kopi Luwak</span><span style="color:#7a6b5f;">✓</span></div>
-          <div style="display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid rgba(29,21,17,0.16); font-size:15.5px;"><span>Guía durante toda la sesión</span><span style="color:#7a6b5f;">✓</span></div>
-          <div style="display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid rgba(29,21,17,0.16); font-size:15.5px;"><span>Pastelería fresca</span><span style="color:#7a6b5f;">✓</span></div>
-          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding:20px 0 0;">
-            <span style="font-family:'Instrument Serif',serif; font-size:clamp(40px,4.4vw,60px); line-height:1;">${{ priceFmt }}</span>
-            <span style="font-size:14px; color:#7a6b5f;">por persona · todo incluido</span>
-          </div>
-        </div>
-      </div>
-
-      <div style="background:#faf6ef; border-radius:clamp(16px,1.8vw,24px); padding:clamp(22px,3vw,40px); box-shadow:0 30px 60px -40px rgba(29,21,17,0.35);">
-        <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
-          <div style="padding:48px 0; font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#7a6b5f;">Cargando horarios…</div>
-        </sc-if>
-
-        <sc-if value="{{ showError }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex; flex-direction:column; gap:18px;">
-            <p style="font-size:16px; line-height:1.6; color:#4a3d34; margin:0;">No pudimos cargar los horarios disponibles. Probá de nuevo o reservá directo por WhatsApp.</p>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button onClick="{{ retry }}" style="background:transparent; border:1px solid rgba(29,21,17,0.24); color:#1d1511; padding:13px 20px; border-radius:999px; font-family:'Geist',sans-serif; font-size:14.5px; cursor:pointer;" style-hover="border-color:#a8521f; color:#a8521f;">Reintentar</button>
-              <a href="https://wa.me/543794684303?text=Hola%2C%20quiero%20reservar%20una%20sesi%C3%B3n" target="_blank" rel="noopener" style="background:#1d1511; color:#f2ece2; padding:13px 20px; border-radius:999px; font-size:14.5px; font-weight:500;" style-hover="background:#a8521f; color:#f2ece2;">WhatsApp →</a>
-            </div>
-          </div>
-        </sc-if>
-
-        <sc-if value="{{ showEmpty }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex; flex-direction:column; gap:16px;">
-            <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(28px,3vw,40px); line-height:1.05; margin:0;">Estamos armando el próximo calendario</h3>
-            <p style="font-size:16px; line-height:1.6; color:#4a3d34; margin:0;">Escribinos y te avisamos apenas abramos fechas.</p>
-            <a href="https://wa.me/543794684303?text=Hola%2C%20av%C3%ADsenme%20cuando%20abran%20fechas" target="_blank" rel="noopener" style="align-self:flex-start; background:#1d1511; color:#f2ece2; padding:13px 20px; border-radius:999px; font-size:14.5px; font-weight:500;" style-hover="background:#a8521f; color:#f2ece2;">Avisame por WhatsApp →</a>
-          </div>
-        </sc-if>
-
-        <sc-if value="{{ showNotConfigured }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex; flex-direction:column; gap:16px;">
-            <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(28px,3vw,40px); line-height:1.05; margin:0;">Reservá por WhatsApp</h3>
-            <p style="font-size:16px; line-height:1.6; color:#4a3d34; margin:0;">Escribinos con la fecha y la cantidad de personas y te confirmamos el lugar.</p>
-            <a href="https://wa.me/543794684303?text=Hola%2C%20quiero%20reservar%20una%20sesi%C3%B3n" target="_blank" rel="noopener" style="align-self:flex-start; background:#1d1511; color:#f2ece2; padding:13px 20px; border-radius:999px; font-size:14.5px; font-weight:500;" style-hover="background:#a8521f; color:#f2ece2;">Reservar por WhatsApp →</a>
-          </div>
-        </sc-if>
-
-        <sc-if value="{{ isPick }}" hint-placeholder-val="{{ true }}">
-          <div>
-            <div style="font-size:14px; font-weight:500; margin-bottom:12px;">Fecha</div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:26px;">
-              <sc-for list="{{ datesView }}" as="d" hint-placeholder-count="5">
-                <div onClick="{{ d.onClick }}" style="{{ d.wrap }}">
-                  <span style="font-family:'Geist Mono',monospace; font-size:10.5px; letter-spacing:0.06em; opacity:0.75;">{{ d.dow }}</span>
-                  <span style="font-family:'Instrument Serif',serif; font-size:28px; line-height:1;">{{ d.day }}</span>
-                  <span style="font-family:'Geist Mono',monospace; font-size:10.5px; letter-spacing:0.06em; opacity:0.75;">{{ d.mon }}</span>
-                </div>
-              </sc-for>
-            </div>
-
-            <div style="font-size:14px; font-weight:500; margin-bottom:12px;">Horario</div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:26px;">
-              <sc-for list="{{ timesView }}" as="t" hint-placeholder-count="3">
-                <div onClick="{{ t.onClick }}" style="{{ t.wrap }}">
-                  <span style="font-size:16px; font-weight:500;">{{ t.time }}</span>
-                  <span style="font-size:11.5px; opacity:0.75;">{{ t.tag }}</span>
-                </div>
-              </sc-for>
-            </div>
-
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:26px;">
-              <div>
-                <div style="font-size:14px; font-weight:500;">Personas</div>
-                <div style="font-size:12.5px; color:#7a6b5f; margin-top:2px;">Hasta {{ maxLabel }} en este horario</div>
-              </div>
-              <div style="display:flex; align-items:center; gap:6px; border:1px solid rgba(29,21,17,0.18); border-radius:999px; padding:4px;">
-                <button onClick="{{ dec }}" aria-label="Menos" style="width:42px; height:42px; border-radius:50%; border:none; background:transparent; color:#1d1511; font-size:20px; cursor:pointer;" style-hover="background:#ece4d7;">−</button>
-                <span style="font-family:'Instrument Serif',serif; font-size:28px; min-width:32px; text-align:center;">{{ guests }}</span>
-                <button onClick="{{ inc }}" aria-label="Más" style="width:42px; height:42px; border-radius:50%; border:none; background:transparent; color:#1d1511; font-size:20px; cursor:pointer;" style-hover="background:#ece4d7;">+</button>
-              </div>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; padding-top:20px; border-top:1px solid rgba(29,21,17,0.14); margin-bottom:18px;">
-              <span style="font-size:13.5px; color:#7a6b5f; max-width:26ch;">{{ summaryLine }}</span>
-              <span style="font-family:'Instrument Serif',serif; font-size:36px; line-height:1;">${{ totalFmt }}</span>
-            </div>
-            <button onClick="{{ toContact }}" style="width:100%; padding:18px; border:none; border-radius:999px; background:#1d1511; color:#f2ece2; font-family:'Geist',sans-serif; font-size:15.5px; font-weight:500; cursor:pointer;" style-hover="background:#a8521f;">Continuar →</button>
-            <div style="text-align:center; font-size:12.5px; color:#7a6b5f; margin-top:12px;">Sin cargo hoy · te confirmamos por WhatsApp</div>
-            <sc-if value="{{ isDemo }}" hint-placeholder-val="{{ false }}">
-              <div style="text-align:center; font-family:'Geist Mono',monospace; font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase; color:#a8521f; margin-top:8px;">Modo demo · las reservas no se guardan</div>
-            </sc-if>
-          </div>
-        </sc-if>
-
-        <sc-if value="{{ isContact }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex; flex-direction:column; gap:18px;">
-            <button onClick="{{ toPick }}" style="{{ backBtn }}" style-hover="color:#a8521f;">← Cambiar horario</button>
-            <div style="background:#efe7da; border-radius:14px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
-              <span style="font-size:14px; color:#4a3d34;">{{ summaryLine }}</span>
-              <span style="font-family:'Instrument Serif',serif; font-size:26px;">${{ totalFmt }}</span>
-            </div>
-            <label style="display:flex; flex-direction:column; gap:7px;">
-              <span style="font-size:14px; font-weight:500;">Nombre y apellido</span>
-              <input type="text" autocomplete="name" value="{{ nameVal }}" onChange="{{ onName }}" style="width:100%; background:#ffffff; border:1px solid rgba(29,21,17,0.18); border-radius:12px; color:#1d1511; padding:14px 16px; font-family:'Geist',sans-serif; font-size:16px; outline:none;" style-focus="border-color:#a8521f;">
-            </label>
-            <label style="display:flex; flex-direction:column; gap:7px;">
-              <span style="font-size:14px; font-weight:500;">WhatsApp</span>
-              <input type="tel" autocomplete="tel" placeholder="+54 9 11 …" value="{{ phoneVal }}" onChange="{{ onPhone }}" style="width:100%; background:#ffffff; border:1px solid rgba(29,21,17,0.18); border-radius:12px; color:#1d1511; padding:14px 16px; font-family:'Geist',sans-serif; font-size:16px; outline:none;" style-focus="border-color:#a8521f;">
-            </label>
-            <label style="display:flex; flex-direction:column; gap:7px;">
-              <span style="font-size:14px; font-weight:500;">Email <span style="font-weight:400; color:#7a6b5f;">(opcional)</span></span>
-              <input type="email" autocomplete="email" value="{{ emailVal }}" onChange="{{ onEmail }}" style="width:100%; background:#ffffff; border:1px solid rgba(29,21,17,0.18); border-radius:12px; color:#1d1511; padding:14px 16px; font-family:'Geist',sans-serif; font-size:16px; outline:none;" style-focus="border-color:#a8521f;">
-            </label>
-            <sc-if value="{{ hasFormError }}" hint-placeholder-val="{{ false }}">
-              <div style="background:#f6e1d6; color:#8a3413; border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.5;">{{ formError }}</div>
-            </sc-if>
-            <button onClick="{{ submit }}" style="{{ submitStyle }}">{{ submitLabel }}</button>
-          </div>
-        </sc-if>
-
-        <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
-          <div>
-            <div style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:#a8521f; margin-bottom:16px;">Lugar guardado</div>
-            <h3 style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(34px,3.6vw,50px); line-height:1; margin:0 0 26px;">Gracias, {{ confirmName }}. <span style="font-style:italic;">Te esperamos.</span></h3>
-            <div style="display:flex; flex-direction:column; border-top:1px solid rgba(29,21,17,0.14); font-size:15px;">
-              <div style="display:flex; justify-content:space-between; gap:20px; padding:12px 0; border-bottom:1px solid rgba(29,21,17,0.1);"><span style="color:#7a6b5f;">Fecha</span><span>{{ confirmDate }}</span></div>
-              <div style="display:flex; justify-content:space-between; gap:20px; padding:12px 0; border-bottom:1px solid rgba(29,21,17,0.1);"><span style="color:#7a6b5f;">Horario</span><span>{{ confirmTime }}</span></div>
-              <div style="display:flex; justify-content:space-between; gap:20px; padding:12px 0; border-bottom:1px solid rgba(29,21,17,0.1);"><span style="color:#7a6b5f;">Personas</span><span>{{ confirmSeats }}</span></div>
-              <div style="display:flex; justify-content:space-between; gap:20px; padding:12px 0;"><span style="color:#7a6b5f;">Total</span><span style="font-weight:500;">${{ confirmTotal }}</span></div>
-            </div>
-            <p style="font-size:15px; line-height:1.6; color:#4a3d34; margin:20px 0;">Te escribimos por WhatsApp con la dirección exacta y cómo llegar.</p>
-            <button onClick="{{ reset }}" style="background:transparent; border:1px solid rgba(29,21,17,0.24); color:#1d1511; padding:13px 20px; border-radius:999px; font-family:'Geist',sans-serif; font-size:14.5px; cursor:pointer;" style-hover="border-color:#a8521f; color:#a8521f;">Hacer otra reserva</button>
-          </div>
-        </sc-if>
-      </div>
-    </div>
-  </section>
-
-  <!-- 07 PREGUNTAS -->
-  <section id="preguntas" data-screen-label="Preguntas" style="background:#e9e1d4; padding:clamp(70px,10vw,140px) clamp(16px,4vw,48px);">
-    <div style="max-width:1320px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:clamp(28px,5vw,80px); align-items:start;">
-      <h2 data-reveal="" style="font-family:'Instrument Serif',serif; font-weight:400; font-size:clamp(40px,5.4vw,84px); line-height:0.98; letter-spacing:-0.02em; margin:0;">Preguntas <span style="font-style:italic;">frecuentes</span></h2>
-      <div style="display:flex; flex-direction:column; border-top:1px solid rgba(29,21,17,0.18);">
-        <sc-for list="{{ faqs }}" as="q" hint-placeholder-count="4">
-          <div style="border-bottom:1px solid rgba(29,21,17,0.18);">
-            <button onClick="{{ q.onClick }}" style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:20px; padding:22px 0; background:transparent; border:none; color:#1d1511; cursor:pointer; text-align:left; font-family:'Instrument Serif',serif; font-size:clamp(22px,2vw,28px); line-height:1.15;" style-hover="color:#a8521f;">
-              <span>{{ q.q }}</span>
-              <span style="{{ q.sign }}">+</span>
-            </button>
-            <div style="{{ q.wrap }}">
-              <div style="overflow:hidden;">
-                <p style="font-size:16px; line-height:1.62; color:#4a3d34; margin:0 0 22px; max-width:52ch;">{{ q.a }}</p>
-              </div>
-            </div>
-          </div>
-        </sc-for>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer style="background:#1d1511; color:#efe6d8; padding:clamp(60px,8vw,110px) clamp(16px,4vw,48px) 28px;">
-    <div style="max-width:1320px; margin:0 auto;">
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:clamp(28px,4vw,60px); align-items:end; margin-bottom:clamp(50px,7vw,90px);">
-        <div style="font-family:'Instrument Serif',serif; font-size:clamp(48px,7vw,112px); line-height:0.92; letter-spacing:-0.02em;">The Coffee<br><span style="font-style:italic; color:#d99a5b;">Experience</span></div>
-        <div style="display:flex; gap:clamp(28px,4vw,64px); flex-wrap:wrap; justify-content:flex-end; font-size:15px;">
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            <span style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:#b5a796;">Dónde</span>
-            <span>Palermo, Buenos Aires</span>
-            <span style="color:#b5a796;">Solo con reserva</span>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            <span style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:#b5a796;">Contacto</span>
-            <a href="https://wa.me/543794684303" target="_blank" rel="noopener" style="{{ tapLink }}" style-hover="color:#d99a5b;">WhatsApp +54 379 468-4303</a>
-            <a href="https://instagram.com/the.coffeeexperience" target="_blank" rel="noopener" style="{{ tapLink }}" style-hover="color:#d99a5b;">@the.coffeeexperience</a>
-          </div>
-        </div>
-      </div>
-      <div style="display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-top:20px; border-top:1px solid rgba(239,230,216,0.16); font-size:13px; color:#b5a796;">
-        <span>© 2026 The Coffee Experience</span>
-        <a href="#top" style="{{ tapLink }}" style-hover="color:#d99a5b;">Volver arriba ↑</a>
-      </div>
-    </div>
+    <p class="big-mark" aria-hidden="true"><span>the coffee</span><span>experience</span></p>
   </footer>
-</div>
+  <div class="progress" aria-hidden="true"><span class="progress-n" id="pg-n">000</span><span class="progress-track"><span id="pg-bar"></span></span></div>
 
+  <div class="dock" id="dock" aria-hidden="true">
+    <a class="btn btn-fill" href="#reservar" tabindex="-1">Reservar tu lugar</a>
+  </div>
 
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;sheetUrl&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Reserva&quot;,&quot;label&quot;:&quot;URL de Google Sheet (Apps Script /exec)&quot;},&quot;sessionPrice&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:35000,&quot;tsType&quot;:&quot;number&quot;,&quot;unit&quot;:&quot;$&quot;,&quot;section&quot;:&quot;Reserva&quot;,&quot;label&quot;:&quot;Precio (si no hay Sheet)&quot;},&quot;maxGuests&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:6,&quot;min&quot;:1,&quot;max&quot;:12,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Reserva&quot;,&quot;label&quot;:&quot;Máx. por reserva (si no hay Sheet)&quot;},&quot;smoothScroll&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Scroll&quot;}}">
-class Component extends DCLogic {
-  state = {
-    narrow: false, guests: 2, selectedDay: null, selectedId: null,
-    sessions: null, loading: true, loadError: false, notConfigured: false, demo: false, price: null, maxPer: null,
-    step: 'pick', name: '', phone: '', email: '', formError: '', submitting: false, confirm: null,
-    openFaq: 0, menuOpen: false,
-  };
+  <script src="https://unpkg.com/lenis@1.3.25/dist/lenis.min.js"></script>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce) root.classList.add('motion');
+      function $(id) { return document.getElementById(id); }
+      function clamp(n) { return Math.min(1, Math.max(0, n)); }
+      function ease(n) { return n * n * (3 - 2 * n); }
 
-  setMenu(open) {
-    const l = window.__tce2Lenis;
-    if (l) { if (open) l.stop(); else l.start(); }
-    this.setState({ menuOpen: open });
-  }
-  toggleMenu = () => this.setMenu(!this.state.menuOpen);
-  closeMenu = () => { if (this.state.menuOpen) this.setMenu(false); };
+      var header = document.querySelector('.site-header');
+      var film = $('inicio');
+      var video = $('hero-video');
+      var toggle = $('video-toggle');
+      var heroCopy = $('hero-copy');
+      var chapters = $('chapters').children;
+      var steps = $('film-steps').children;
+      var rail = $('film-rail');
+      var strip = $('strip');
+      var man = $('man');
+      var pgN = $('pg-n'), pgBar = $('pg-bar');
+      var pars = document.querySelectorAll('.photo img[data-par]');
+      var clips = document.querySelectorAll('.photo.clip');
+      var gallery = $('gallery');
 
-  faqData = [
-    { q: '¿Necesito saber de café?', a: 'No. La sesión está pensada para cualquiera que tenga curiosidad. Te guiamos en cada paso y vas a tu ritmo.' },
-    { q: '¿Puedo ir solo?', a: 'Sí. Las sesiones son compartidas, de hasta 6 personas, así que es normal llegar solo y terminar charlando con la mesa.' },
-    { q: '¿Dónde es?', a: 'En Palermo, Buenos Aires. Al confirmar tu reserva te mandamos la dirección exacta por WhatsApp.' },
-    { q: 'Somos más de 6 o es para un evento', a: 'Armamos sesiones privadas para grupos, cumpleaños y empresas. Escribinos por WhatsApp al +54 379 468-4303 y lo coordinamos.' },
-  ];
+      /* Video: con movimiento reducido queda quieto, con botón para reproducir */
+      function setLabel() { toggle.textContent = video.paused ? 'Reproducir video' : 'Pausar video'; }
+      if (reduce) {
+        video.loop = true;
+        video.setAttribute('preload', 'metadata');
+        toggle.hidden = false;
+        setLabel();
+        video.addEventListener('play', setLabel);
+        video.addEventListener('pause', setLabel);
+        toggle.addEventListener('click', function () { if (video.paused) { video.play(); } else { video.pause(); } });
+      }
 
-  componentDidMount() {
-    this.onResize();
-    const v = document.getElementById('tce2-video');
-    if (v) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      /* Aparición al hacer scroll */
+      var items = document.querySelectorAll('.reveal');
+      if (reduce || !('IntersectionObserver' in window)) {
+        items.forEach(function (el) { el.classList.add('is-in'); });
+      } else {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+          });
+        }, { rootMargin: '0px 0px -10% 0px' });
+        items.forEach(function (el) { io.observe(el); });
+      }
 
-    if (window.Lenis && !window.__tce2Lenis && this.props.smoothScroll !== false) {
-      window.__tce2Lenis = new window.Lenis({ autoRaf: true, lerp: 0.09, anchors: { offset: -70 } });
-    }
-    window.__tce2fn = this.onScroll;
-    window.__tce2resize = this.onResize;
-    if (!window.__tce2bound) {
-      window.__tce2bound = true;
-      window.addEventListener('scroll', () => window.__tce2fn && window.__tce2fn(), { passive: true });
-      window.addEventListener('resize', () => { window.__tce2resize && window.__tce2resize(); window.__tce2fn && window.__tce2fn(); });
-    }
-    this.setupReveal();
-    setTimeout(() => this.setupReveal(), 600);
-    this.onScroll();
-    this.loadSessions();
-  }
+      /* Botón fijo en celular y header sólido */
+      var dock = $('dock');
+      var res = $('reservar');
+      var resIn = false, dockOn = null, solid = null;
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) { resIn = e[0].isIntersecting; chrome(); }).observe(res);
+      }
+      function chrome() {
+        var y = window.scrollY || window.pageYOffset || 0;
+        var past = y > film.offsetHeight - window.innerHeight * 0.6;
+        var s = y > film.offsetHeight - 90;
+        if (s !== solid) { solid = s; header.classList.toggle('is-solid', s); }
+        var reached = res ? res.getBoundingClientRect().top < window.innerHeight : false;
+        var on = past && !resIn && !reached;
+        if (on !== dockOn) {
+          dockOn = on;
+          dock.classList.toggle('is-on', on);
+          dock.setAttribute('aria-hidden', on ? 'false' : 'true');
+          dock.querySelector('a').tabIndex = on ? 0 : -1;
+        }
+      }
+      window.addEventListener('scroll', chrome, { passive: true });
+      window.addEventListener('resize', chrome);
+      chrome();
 
-  componentDidUpdate(prev) {
-    if ((prev.sheetUrl || '') !== (this.props.sheetUrl || '')) this.loadSessions();
-  }
+      /* Reserva: horarios y reservas desde la planilla (Google Sheets vía Apps Script) */
+      var CFG = window.TCE_CONFIG || {};
+      var SHEET = String(CFG.SHEET_URL || '').trim();
+      var PRECIO = 50000, MAXPER = 6;
+      var WA = 'https://wa.me/543794684303';
+      var form = $('booking'), send = $('send'), total = $('total'), totalLabel = $('total-label');
+      var datesEl = $('dates'), timesEl = $('times'), peopleEl = $('people'), msg = $('book-msg'), waAlt = $('wa-alt');
+      var sessions = [], demo = false, selDay = null, selId = null, sending = false;
+      var DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      var DOWF = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+      var MONF = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+      function fmt(n) { return '$' + Number(n).toLocaleString('es-AR'); }
+      function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+      function day(iso) {
+        var p = String(iso).split('-').map(Number), d = new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+        return { short: DOW[d.getDay()] + ' ' + p[2], full: DOWF[d.getDay()] + ' ' + p[2] + ' de ' + MONF[p[1] - 1] };
+      }
+      function cur() { for (var i = 0; i < sessions.length; i++) if (sessions[i].id === selId) return sessions[i]; return null; }
+      function guests() { var el = form.querySelector('input[name="personas"]:checked'); return el ? parseInt(el.value, 10) : 1; }
+      function setMsg(t) { msg.textContent = t || ''; }
 
-  onResize = () => {
-    const n = window.innerWidth < 860;
-    if (n !== this.state.narrow) {
-      if (!n && this.state.menuOpen) this.setMenu(false);
-      this.setState({ narrow: n }, () => { this.activeStep = -1; this.onScroll(); });
-    }
-  };
-
-  setupReveal() {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!('IntersectionObserver' in window)) return;
-    if (!window.__tce2io) {
-      window.__tce2io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          const el = e.target;
-          el.style.transitionDelay = (el.getAttribute('data-reveal-delay') || 0) + 'ms';
-          el.style.opacity = '1';
-          el.style.transform = 'none';
-          window.__tce2io.unobserve(el);
+      function render() {
+        var days = [];
+        sessions.forEach(function (s) { if (s.available > 0 && days.indexOf(s.date) < 0) days.push(s.date); });
+        days.sort();
+        if (!days.length) {
+          datesEl.innerHTML = '<span class="hint" style="margin:0">' + (SHEET || demo ? 'Por ahora no hay fechas abiertas.' : 'Las fechas se coordinan por WhatsApp.') + '</span>';
+          timesEl.innerHTML = '';
+        } else {
+          datesEl.innerHTML = days.map(function (d) {
+            return '<label class="chip"><input type="radio" name="fecha" value="' + esc(d) + '"' + (d === selDay ? ' checked' : '') + '><span>' + esc(day(d).short) + '</span></label>';
+          }).join('');
+          var list = sessions.filter(function (s) { return s.date === selDay; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
+          timesEl.innerHTML = list.map(function (s) {
+            var left = s.available > 0 && s.available < 3 ? '<small>' + (s.available === 1 ? 'queda 1' : 'quedan ' + s.available) + '</small>' : '';
+            return '<label class="chip"><input type="radio" name="horario" value="' + esc(s.id) + '"' + (s.id === selId ? ' checked' : '') + (s.available > 0 ? '' : ' disabled') + '><span>' + esc(s.time) + left + '</span></label>';
+          }).join('');
+        }
+        var c = cur(), max = Math.max(1, Math.min(MAXPER, c ? c.available : MAXPER));
+        peopleEl.querySelectorAll('input').forEach(function (el) { el.disabled = parseInt(el.value, 10) > max; });
+        if (guests() > max) { var m = peopleEl.querySelector('input[value="' + max + '"]'); if (m) m.checked = true; }
+        $('fact-price').textContent = fmt(PRECIO) + ' por persona';
+        update();
+      }
+      function update() {
+        var n = guests(), c = cur();
+        total.textContent = fmt(PRECIO * n);
+        totalLabel.textContent = 'Total, ' + n + (n === 1 ? ' persona' : ' personas');
+        var lines = ['Hola, quiero reservar una sesión.'];
+        if (c) { lines.push('Fecha: ' + day(c.date).full); lines.push('Horario: ' + c.time); }
+        lines.push('Personas: ' + n);
+        var code = $('codigo').value.trim();
+        if (code) lines.push('Código de descuento: ' + code);
+        waAlt.href = WA + '?text=' + encodeURIComponent(lines.join('\n'));
+      }
+      function apply(d, isDemo) {
+        demo = !!isDemo;
+        sessions = (d.sessions || []).map(function (x) {
+          return { id: x.id || x.date + '_' + x.time, date: x.date, time: x.time, available: Math.max(0, Number(x.available) || 0) };
         });
-      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
-    }
-    document.querySelectorAll('[data-reveal]').forEach((el) => {
-      if (el.__rv) return;
-      el.__rv = true;
-      el.style.opacity = '0';
-      el.style.transform = 'translate3d(0,26px,0)';
-      el.style.transition = 'opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1)';
-      window.__tce2io.observe(el);
-    });
-  }
-
-  onScroll = () => {
-    if (this.ticking) return;
-    this.ticking = true;
-    requestAnimationFrame(() => {
-      this.ticking = false;
-      const nav = document.getElementById('tce-nav');
-      if (nav) {
-        const on = (window.scrollY || 0) > 30;
-        nav.style.background = on ? 'rgba(242,236,226,0.86)' : 'transparent';
-        nav.style.backdropFilter = on ? 'blur(12px)' : 'none';
-        nav.style.borderBottomColor = on ? 'rgba(29,21,17,0.1)' : 'transparent';
+        if (Number(d.price)) PRECIO = Number(d.price);
+        if (Number(d.maxPerBooking)) MAXPER = Number(d.maxPerBooking);
+        var keep = sessions.filter(function (s) { return s.id === selId && s.available > 0; })[0];
+        var first = keep || sessions.filter(function (s) { return s.available > 0; }).sort(function (a, b) { return (a.date + a.time) < (b.date + b.time) ? -1 : 1; })[0] || null;
+        selId = first ? first.id : null;
+        selDay = first ? first.date : null;
+        render();
       }
-      const steps = document.querySelectorAll('[data-step]');
-      if (!steps.length) return;
-      const mid = window.innerHeight * 0.5;
-      let best = 0, bd = Infinity;
-      steps.forEach((s, i) => {
-        const r = s.getBoundingClientRect();
-        const d = Math.abs(r.top + r.height / 2 - mid);
-        if (d < bd) { bd = d; best = i; }
-      });
-      if (best === this.activeStep) return;
-      this.activeStep = best;
-      const narrow = window.innerWidth < 860;
-      document.querySelectorAll('[data-agimg]').forEach((im, i) => {
-        im.style.opacity = i === best ? '1' : '0';
-        im.style.transform = i === best ? 'scale(1)' : 'scale(1.04)';
-      });
-      steps.forEach((s, i) => {
-        s.style.opacity = narrow || i === best ? '1' : '0.32';
-      });
-      const c = document.getElementById('ag-count');
-      if (c) c.textContent = String(best + 1).padStart(2, '0');
-    });
-  };
-
-  // ---------- reservas (Google Sheets vía Apps Script) ----------
-  // La URL se configura en window.TCE_CONFIG.SHEET_URL (bloque de configuración al inicio de index.html).
-  cfg() { return window.TCE_CONFIG || {}; }
-  sheetUrl() { return String(this.cfg().SHEET_URL || this.props.sheetUrl || '').trim(); }
-
-  loadSessions = async () => {
-    const url = this.sheetUrl();
-    if (!url) {
-      if (this.cfg().DEMO) { this.applyData({ sessions: this.demoSessions() }, true); return; }
-      this.setState({ loading: false, loadError: false, notConfigured: true, sessions: null, demo: false });
-      return;
-    }
-    this.setState({ loading: true, loadError: false, notConfigured: false });
-    try {
-      const r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { method: 'GET', redirect: 'follow' });
-      const d = await r.json();
-      if (!d || d.ok === false) throw new Error((d && d.error) || 'sheet');
-      this.applyData(d, false);
-    } catch (err) {
-      this.setState({ loading: false, loadError: true });
-    }
-  };
-
-  applyData(d, demo) {
-    const sessions = (d.sessions || []).map((x) => ({
-      id: x.id || x.date + '_' + x.time, date: x.date, time: x.time,
-      capacity: Number(x.capacity) || 0, available: Math.max(0, Number(x.available) || 0),
-    }));
-    this.setState((st) => {
-      const keep = sessions.find((x) => x.id === st.selectedId && x.available > 0);
-      const first = keep || sessions.find((x) => x.available > 0) || null;
-      return {
-        sessions, demo, loading: false, loadError: false, notConfigured: false,
-        price: Number(d.price) || null, maxPer: Number(d.maxPerBooking) || null,
-        selectedId: first ? first.id : null,
-        selectedDay: first ? first.date : (sessions[0] ? sessions[0].date : null),
-      };
-    });
-  }
-
-  demoSessions() {
-    const out = [], d = new Date();
-    d.setDate(d.getDate() + (((6 - d.getDay()) + 7) % 7 || 7));
-    const times = ['11:30', '17:00', '19:30'];
-    for (let w = 0; w < 5; w++) {
-      const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      times.forEach((t, j) => {
-        const booked = w === 0 && j === 1 ? 6 : (w * 3 + j * 5) % 6;
-        out.push({ id: iso + '_' + t, date: iso, time: t, capacity: 6, available: 6 - booked });
-      });
-      d.setDate(d.getDate() + 7);
-    }
-    return out;
-  }
-
-  DOW = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
-  DOWS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-  DOWF = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-  MON = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
-  MONF = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  dayInfo(iso) {
-    const [y, m, d] = String(iso).split('-').map(Number);
-    const dt = new Date(y, (m || 1) - 1, d || 1), w = dt.getDay();
-    return {
-      dow: this.DOW[w], day: String(d).padStart(2, '0'), mon: this.MON[m - 1],
-      short: this.DOWS[w] + ' ' + d + ' ' + this.MONF[m - 1].slice(0, 3),
-      full: this.DOWF[w] + ' ' + d + ' de ' + this.MONF[m - 1],
-    };
-  }
-
-  fmt(n) { return Number(n).toLocaleString('es-AR'); }
-  maxPer() { return this.state.maxPer ?? this.props.maxGuests ?? 6; }
-  seatLabel(n) { return n === 1 ? '1 persona' : n + ' personas'; }
-
-  selectDay = (date) => {
-    const s = (this.state.sessions || []).find((x) => x.date === date && x.available > 0);
-    this.setState({ selectedDay: date, selectedId: s ? s.id : null });
-  };
-  selectSession = (s) => { if (s.available > 0) this.setState({ selectedId: s.id }); };
-  inc = () => this.setState((st) => ({ guests: Math.min(this.curMax || 1, st.guests + 1) }));
-  dec = () => this.setState((st) => ({ guests: Math.max(1, Math.min(this.curMax || 1, st.guests) - 1) }));
-  toContact = () => { if (this.cur) this.setState({ step: 'contact', formError: '' }); };
-  toPick = () => this.setState({ step: 'pick', formError: '' });
-  onName = (e) => this.setState({ name: e.target.value });
-  onPhone = (e) => this.setState({ phone: e.target.value });
-  onEmail = (e) => this.setState({ email: e.target.value });
-  retry = () => this.loadSessions();
-  reset = () => { this.setState({ step: 'pick', confirm: null }); this.loadSessions(); };
-
-  submit = async () => {
-    if (this.state.submitting) return;
-    const name = this.state.name.trim(), phone = this.state.phone.trim(), email = this.state.email.trim();
-    if (name.length < 2) return this.setState({ formError: 'Ingresá tu nombre.' });
-    if (phone.replace(/\D/g, '').length < 8) return this.setState({ formError: 'Ingresá un WhatsApp válido, con código de área.' });
-    if (email && !/^\S+@\S+\.\S+$/.test(email)) return this.setState({ formError: 'Revisá el email (o dejalo vacío).' });
-    const s = this.cur, guests = this.curGuests, price = this.curPrice;
-    if (!s) return this.setState({ step: 'pick' });
-
-    const confirm = {
-      name: name.split(' ')[0], date: this.dayInfo(s.date).full, time: s.time,
-      seats: this.seatLabel(guests), total: this.fmt(price * guests),
-    };
-
-    if (this.state.demo) {
-      const sessions = this.state.sessions.map((x) => x.id === s.id ? { ...x, available: x.available - guests } : x);
-      this.setState({ sessions, step: 'done', confirm, formError: '' });
-      return;
-    }
-
-    if (!this.sheetUrl()) {
-      return this.setState({ formError: 'Las reservas online no están disponibles en este momento. Escribinos por WhatsApp al +54 379 468-4303.' });
-    }
-
-    this.setState({ submitting: true, formError: '' });
-    try {
-      // text/plain = "simple request": Apps Script no responde preflight CORS (OPTIONS).
-      const r = await fetch(this.sheetUrl(), {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'book', date: s.date, time: s.time, guests, name, phone, email }),
-      });
-      const d = await r.json();
-      if (d && d.sessions) this.applyData(d, false);
-      if (!d || !d.ok) {
-        this.setState({ submitting: false, formError: (d && d.error) || 'No pudimos guardar la reserva.', step: 'contact' });
-        return;
+      function demoSessions() {
+        var out = [], d = new Date();
+        d.setDate(d.getDate() + (((6 - d.getDay()) + 7) % 7 || 7));
+        for (var w = 0; w < 3; w++) {
+          var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          ['17:00', '19:00'].forEach(function (t, j) { out.push({ date: iso, time: t, available: (w + j) % 3 ? 6 - w * 2 : 0 }); });
+          d.setDate(d.getDate() + 7);
+        }
+        return out;
       }
-      this.setState({ submitting: false, step: 'done', confirm });
-    } catch (err) {
-      this.setState({ submitting: false, formError: 'No pudimos guardar la reserva. Probá de nuevo o escribinos por WhatsApp.' });
-    }
-  };
+      function load() {
+        if (!SHEET) {
+          if (CFG.DEMO) return apply({ sessions: demoSessions() }, true);
+          send.hidden = true; $('send-hint').hidden = true;
+          return render();
+        }
+        fetch(SHEET + (SHEET.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { method: 'GET', redirect: 'follow' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (!d || d.ok === false) throw new Error('sheet'); apply(d, false); })
+          .catch(function (err) {
+            if (window.console) console.warn('planilla', err);
+            datesEl.innerHTML = '<span class="hint" style="margin:0">No pudimos cargar las fechas. <button type="button" class="ul" id="retry" style="background:none;border:0;color:var(--crema);padding:0;cursor:pointer;font:inherit">Probar de nuevo</button> o pedí tu lugar por WhatsApp.</span>';
+            var r = $('retry'); if (r) r.addEventListener('click', function () { datesEl.innerHTML = '<span class="hint" style="margin:0">Cargando fechas…</span>'; load(); });
+          });
+      }
 
-  renderVals() {
-    const st = this.state;
-    const price = st.price ?? this.props.sessionPrice ?? 35000;
-    const sessions = st.sessions || [];
-    const narrow = st.narrow;
+      form.addEventListener('change', function (e) {
+        var t = e.target;
+        if (t.name === 'fecha') {
+          selDay = t.value;
+          var s = sessions.filter(function (x) { return x.date === selDay && x.available > 0; })[0];
+          selId = s ? s.id : null;
+          render();
+        } else if (t.name === 'horario') { selId = t.value; render(); }
+        else update();
+      });
+      form.addEventListener('input', update);
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (sending) return;
+        var c = cur(), n = guests();
+        var name = $('nombre').value.trim(), phone = $('telefono').value.trim(), email = $('email').value.trim(), code = $('codigo').value.trim();
+        if (!c) return setMsg('Elegí una fecha y un horario.');
+        if (name.length < 2) { $('nombre').focus(); return setMsg('Ingresá tu nombre.'); }
+        if (phone.replace(/\D/g, '').length < 8) { $('telefono').focus(); return setMsg('Ingresá un WhatsApp válido, con código de área.'); }
+        if (email && !/^\S+@\S+\.\S+$/.test(email)) { $('email').focus(); return setMsg('Revisá el email o dejalo vacío.'); }
+        setMsg('');
+        function done() {
+          $('done-title').textContent = 'Listo, ' + name.split(' ')[0] + '.';
+          $('done-text').textContent = 'Reservaste ' + (n === 1 ? '1 lugar' : n + ' lugares') + ' para el ' + day(c.date).full + ' a las ' + c.time + '. Total ' + fmt(PRECIO * n) + '.';
+          form.hidden = true; $('book-done').hidden = false;
+        }
+        if (demo) { c.available -= n; return done(); }
+        sending = true; send.disabled = true; send.textContent = 'Reservando…';
+        var body = { action: 'book', date: c.date, time: c.time, guests: n, name: name, phone: phone, email: email };
+        if (code) body.code = code;
+        // text/plain = pedido simple: Apps Script no responde al preflight CORS.
+        fetch(SHEET, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.sessions) apply(d, false);
+            if (!d || !d.ok) throw new Error((d && d.error) || 'No pudimos guardar la reserva.');
+            done();
+          })
+          .catch(function (err) {
+            setMsg((err && err.message && err.message !== 'Failed to fetch' ? err.message : 'No pudimos guardar la reserva.') + ' Probá de nuevo o pedí tu lugar por WhatsApp.');
+          })
+          .then(function () { sending = false; send.disabled = false; send.textContent = 'Reservar'; });
+      });
+      $('book-again').addEventListener('click', function () {
+        $('book-done').hidden = true; form.hidden = false; load();
+      });
+      load();
 
-    const chip = (sel, off, pad) => ({
-      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px',
-      padding: pad, borderRadius: '14px', cursor: off ? 'not-allowed' : 'pointer',
-      transition: 'background .18s, border-color .18s, color .18s',
-      background: sel ? '#1d1511' : '#ffffff',
-      border: sel ? '1px solid #1d1511' : '1px solid rgba(29,21,17,0.14)',
-      color: sel ? '#f2ece2' : '#1d1511', opacity: off && !sel ? 0.38 : 1,
-    });
+      if (reduce) return;
 
-    const days = [];
-    sessions.forEach((s) => {
-      let d = days.find((x) => x.date === s.date);
-      if (!d) { d = { date: s.date, avail: 0 }; days.push(d); }
-      d.avail += s.available;
-    });
-    const selDay = st.selectedDay && days.find((d) => d.date === st.selectedDay) ? st.selectedDay : (days[0] && days[0].date);
-    const daySessions = sessions.filter((s) => s.date === selDay);
-    const cur = daySessions.find((s) => s.id === st.selectedId && s.available > 0) || null;
-    const maxAllowed = cur ? Math.max(1, Math.min(this.maxPer(), cur.available)) : 1;
-    const guests = Math.min(st.guests, maxAllowed);
-    this.cur = cur; this.curMax = maxAllowed; this.curGuests = guests; this.curPrice = price;
+      /* Manifiesto: cada palabra se enciende con el scroll */
+      var words = [];
+      man.querySelectorAll('p').forEach(function (p) {
+        var parts = p.textContent.trim().split(/\s+/);
+        p.textContent = '';
+        parts.forEach(function (w, i) {
+          var s = document.createElement('span');
+          s.className = 'w';
+          s.textContent = w;
+          p.appendChild(s);
+          if (i < parts.length - 1) p.appendChild(document.createTextNode(' '));
+          words.push(s);
+        });
+      });
 
-    const datesView = days.map((d) => ({
-      ...this.dayInfo(d.date), onClick: () => this.selectDay(d.date),
-      wrap: { ...chip(d.date === selDay, d.avail <= 0, '12px 10px'), minWidth: '64px' },
-    }));
-    const timesView = daySessions.map((s) => ({
-      time: s.time,
-      tag: s.available <= 0 ? 'Completo' : s.available === 1 ? 'Queda 1' : 'Quedan ' + s.available,
-      onClick: () => this.selectSession(s),
-      wrap: chip(cur && s.id === cur.id, s.available <= 0, '12px 18px'),
-    }));
+      /* Scroll suave */
+      var lenis = null, vel = 0;
+      if (window.Lenis) {
+        lenis = new window.Lenis({ lerp: 0.09, wheelMultiplier: 1, anchors: { offset: -76 }, autoRaf: false });
+        lenis.on('scroll', function (e) { vel = e.velocity || 0; chrome(); });
+      }
 
-    const ready = !st.loading && !st.loadError && st.sessions;
-    const hasAny = ready && sessions.some((s) => s.available > 0);
-    const next = sessions.find((s) => s.available > 0);
-    const c = st.confirm || {};
+      /* Video: corre solo arriba de todo; al bajar, avanza con el scroll */
+      var scrub = false, smooth = 0, lastSeek = -1, seekAt = 0;
+      function tryPlay() { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+      video.loop = true;
+      tryPlay();
 
-    const faqs = this.faqData.map((f, i) => {
-      const open = st.openFaq === i;
-      return {
-        ...f,
-        onClick: () => this.setState({ openFaq: open ? -1 : i }),
-        sign: { fontFamily: "'Geist',sans-serif", fontSize: '24px', fontWeight: 300, lineHeight: 1, transition: 'transform .3s', transform: open ? 'rotate(45deg)' : 'none', flexShrink: 0 },
-        wrap: { display: 'grid', gridTemplateRows: open ? '1fr' : '0fr', transition: 'grid-template-rows .35s ease' },
-      };
-    });
+      var mx = 0;
+      function frame(time) {
+        requestAnimationFrame(frame);
+        if (lenis) lenis.raf(time);
+        var vh = window.innerHeight;
+        var y = window.scrollY || window.pageYOffset || 0;
 
-    return {
-      navLink: { display: narrow ? 'none' : 'inline', fontSize: '14px' },
-      agendaCols: narrow ? 'minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1fr)',
-      stickyCol: narrow ? { display: 'none' } : { position: 'sticky', top: '12vh' },
-      stepBox: narrow
-        ? { padding: '0 0 44px', transition: 'opacity .5s' }
-        : { minHeight: '72vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '40px 0', transition: 'opacity .5s' },
-      inlineImg: narrow ? { width: '100%', marginBottom: '24px' } : { display: 'none' },
+        var docH = document.documentElement.scrollHeight - vh;
+        var pageP = docH > 0 ? clamp(y / docH) : 0;
+        pgBar.style.transform = 'scaleY(' + pageP.toFixed(4) + ')';
+        var txt = String(Math.round(pageP * 100)).padStart(3, '0');
+        if (pgN.textContent !== txt) pgN.textContent = txt;
 
-      menuOpen: narrow && st.menuOpen,
-      menuLabel: st.menuOpen ? 'Cerrar menú' : 'Abrir menú',
-      toggleMenu: this.toggleMenu, closeMenu: this.closeMenu,
-      navCta: narrow
-        ? { display: 'inline-flex', alignItems: 'center', minHeight: '44px', background: '#1d1511', color: '#f2ece2', padding: '0 18px', borderRadius: '999px', fontWeight: 500, whiteSpace: 'nowrap' }
-        : { background: '#1d1511', color: '#f2ece2', padding: '10px 18px', borderRadius: '999px', fontWeight: 500, whiteSpace: 'nowrap' },
-      burgerBtn: narrow
-        ? { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px', width: '44px', height: '44px', borderRadius: '50%', border: '1px solid rgba(29,21,17,0.22)', background: st.menuOpen ? '#1d1511' : 'transparent', cursor: 'pointer', padding: 0, transition: 'background .25s' }
-        : { display: 'none' },
-      bar1: { display: 'block', width: '18px', height: '1.5px', background: st.menuOpen ? '#f2ece2' : '#1d1511', transition: 'transform .3s, background .25s', transform: st.menuOpen ? 'translateY(3.75px) rotate(45deg)' : 'none' },
-      bar2: { display: 'block', width: '18px', height: '1.5px', background: st.menuOpen ? '#f2ece2' : '#1d1511', transition: 'transform .3s, background .25s', transform: st.menuOpen ? 'translateY(-3.75px) rotate(-45deg)' : 'none' },
-      tapLink: narrow ? { display: 'inline-flex', alignItems: 'center', minHeight: '44px' } : {},
-      backBtn: narrow
-        ? { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', minHeight: '44px', background: 'transparent', border: 'none', padding: '0 12px 0 0', color: '#7a6b5f', fontFamily: "'Geist',sans-serif", fontSize: '14px', cursor: 'pointer' }
-        : { alignSelf: 'flex-start', background: 'transparent', border: 'none', padding: 0, color: '#7a6b5f', fontFamily: "'Geist',sans-serif", fontSize: '14px', cursor: 'pointer' },
+        /* Hero con video */
+        var fr = film.getBoundingClientRect();
+        var span = fr.height - vh;
+        var p = span > 0 ? clamp(-fr.top / span) : 0;
+        if (fr.bottom > -100) {
+          var d = video.duration;
+          if (p < 0.004) {
+            if (scrub) { scrub = false; video.loop = true; tryPlay(); }
+          } else if (d && isFinite(d)) {
+            if (!scrub) { scrub = true; smooth = video.currentTime; video.loop = false; video.pause(); }
+            var t = p * (d - 0.05);
+            smooth += (t - smooth) * 0.2;
+            if (Math.abs(t - smooth) < 0.01) smooth = t;
+            if (video.readyState >= 2 && !video.seeking && time - seekAt > 40 && Math.abs(smooth - lastSeek) > 0.03) {
+              seekAt = time; lastSeek = smooth;
+              try { video.currentTime = smooth; } catch (e) {}
+            }
+          }
 
-      nextLabel: next ? this.dayInfo(next.date).short + ' · ' + next.time : 'Reservá tu lugar',
-      nextSub: next ? (next.available === 1 ? 'Queda 1 lugar' : 'Quedan ' + next.available + ' lugares') : 'Grupos de hasta 6',
+          var out = ease(clamp((p - 0.01) / 0.12));
+          heroCopy.style.opacity = String(1 - out);
+          heroCopy.style.transform = 'translate3d(0,' + (-32 * out).toFixed(2) + 'px,0)';
+          heroCopy.style.pointerEvents = out > 0.5 ? 'none' : 'auto';
 
-      isLoading: !!st.loading && !st.loadError,
-      showError: !!st.loadError,
-      showNotConfigured: !!st.notConfigured && st.step !== 'done',
-      showEmpty: !!ready && !hasAny && st.step !== 'done',
-      isPick: !!hasAny && st.step === 'pick',
-      isContact: !!hasAny && st.step === 'contact',
-      isDone: st.step === 'done',
-      isDemo: !!st.demo,
+          var start = 0.17, step = 0.205, active = -1;
+          for (var i = 0; i < chapters.length; i++) {
+            var a = start + i * step;
+            var inn = ease(clamp((p - a) / 0.06));
+            var off = i === chapters.length - 1 ? 0 : ease(clamp((p - (a + step - 0.05)) / 0.06));
+            var o = clamp(inn - off);
+            chapters[i].style.opacity = o.toFixed(3);
+            chapters[i].style.transform = 'translate3d(0,' + ((1 - inn) * 24 - off * 16).toFixed(2) + 'px,0)';
+            if (o > 0.5) active = i;
+          }
+          for (var j = 0; j < steps.length; j++) steps[j].classList.toggle('is-on', j === active);
+          rail.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+        }
 
-      priceFmt: this.fmt(price), totalFmt: this.fmt(price * guests),
-      guests, maxLabel: String(maxAllowed),
-      summaryLine: cur ? this.dayInfo(cur.date).full + ' · ' + cur.time + ' · ' + this.seatLabel(guests) : 'Elegí un horario disponible',
-      datesView, timesView,
-      inc: this.inc, dec: this.dec, toContact: this.toContact, toPick: this.toPick, retry: this.retry,
+        /* Franja de datos: lenta, apenas más rápida si scrolleás rápido */
+        var sr = strip.getBoundingClientRect();
+        if (sr.bottom > 0 && sr.top < vh) {
+          var half = strip.scrollWidth / 2 || 1;
+          mx -= 0.35 + Math.min(3, Math.abs(vel) * 0.15);
+          if (mx <= -half) mx += half;
+          strip.style.transform = 'translate3d(' + mx.toFixed(2) + 'px,0,0)';
+        }
 
-      nameVal: st.name, phoneVal: st.phone, emailVal: st.email,
-      onName: this.onName, onPhone: this.onPhone, onEmail: this.onEmail,
-      hasFormError: !!st.formError, formError: st.formError,
-      submit: this.submit,
-      submitLabel: st.submitting ? 'Reservando…' : 'Confirmar reserva · ' + this.seatLabel(guests),
-      submitStyle: {
-        width: '100%', padding: '18px', border: 'none', borderRadius: '999px', background: '#1d1511', color: '#f2ece2',
-        fontFamily: "'Geist',sans-serif", fontWeight: 500, fontSize: '15.5px',
-        cursor: st.submitting ? 'wait' : 'pointer', opacity: st.submitting ? 0.6 : 1,
-      },
+        /* Manifiesto */
+        var mr = man.getBoundingClientRect();
+        if (mr.bottom > -100 && mr.top < vh + 100) {
+          var mp = clamp((vh - mr.top) / (vh + mr.height));
+          var reveal = clamp((mp - 0.12) / 0.45);
+          var n = words.length;
+          for (var k = 0; k < n; k++) {
+            var w = clamp((reveal * (n + 6) - k) / 4);
+            words[k].style.opacity = (0.16 + 0.84 * w).toFixed(3);
+            words[k].style.transform = 'translate3d(0,' + ((1 - w) * 8).toFixed(2) + 'px,0)';
+          }
+        }
 
-      confirmName: c.name || '', confirmDate: c.date || '', confirmTime: c.time || '',
-      confirmSeats: c.seats || '', confirmTotal: c.total || '', reset: this.reset,
-      faqs,
-    };
-  }
-}
-
-</script>
+        /* Fotos */
+        for (var m = 0; m < pars.length; m++) {
+          var r = pars[m].parentNode.getBoundingClientRect();
+          if (r.bottom < -50 || r.top > vh + 50) continue;
+          var pp = clamp((vh - r.top) / (vh + r.height));
+          pars[m].style.transform = 'translate3d(0,' + ((pp - 0.5) * -0.08 * r.height).toFixed(2) + 'px,0) scale(1.1)';
+        }
+        var gr = gallery.getBoundingClientRect();
+        if (gr.bottom > -200 && gr.top < vh + 200) {
+          var gp = clamp((vh - gr.top) / (vh + gr.height));
+          var speeds = window.innerWidth < 760 ? [-18, 10, -26] : [-70, 40, -110];
+          var cols = gallery.children;
+          for (var g = 0; g < cols.length; g++) cols[g].style.transform = 'translate3d(0,' + ((gp - 0.5) * (speeds[g] || 0)).toFixed(2) + 'px,0)';
+        }
+        for (var c = 0; c < clips.length; c++) {
+          var cr = clips[c].getBoundingClientRect();
+          if (cr.bottom < -50 || cr.top > vh + 50) continue;
+          var cp = clamp((vh - cr.top) / (vh + cr.height));
+          var q = 1 - ease(clamp((cp - 0.05) / 0.35));
+          clips[c].style.clipPath = 'inset(' + (q * 6).toFixed(2) + '% ' + (q * 8).toFixed(2) + '%)';
+        }
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
 </body>
 </html>
