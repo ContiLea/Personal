@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#030003">
   <title>The Coffee Experience — Espresso en la Flair 58+, solo con reserva</title>
   <meta name="description" content="Una experiencia de espresso de 90 minutos. Hasta 6 personas preparan tres espressos en la Flair 58+ y prueban orígenes distintos, con pastelería fresca. Solo con reserva.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:title" content="The Coffee Experience">
   <meta property="og:description" content="Una experiencia de espresso de 90 minutos en la Flair 58+. Hasta 6 personas. Solo con reserva.">
   <meta property="og:image" content="/assets/img/propias/extraccion-1200.webp">
@@ -175,6 +178,10 @@
     .field { clear: both; display: block; width: 100%; min-height: 48px; padding: 0 14px; background: transparent; border: 1px solid var(--rule); font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; }
     .field::placeholder { color: var(--acero); text-transform: none; letter-spacing: 0; }
     .field:hover { border-color: var(--ink-soft); }
+    .price-old { text-decoration: line-through; color: var(--ink-soft); margin-right: 8px; }
+    .total-line strong s { font-size: 18px; line-height: 20px; color: var(--ink-soft); margin-right: 10px; letter-spacing: 0; }
+    .code-msg { clear: both; margin: 10px 0 0; font-size: 13px; line-height: 18px; color: var(--crema); }
+    .code-msg:empty { display: none; }
     .field-plain { text-transform: none; letter-spacing: 0; }
     .field + .field { margin-top: 8px; }
     .chip input:disabled + span { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
@@ -538,18 +545,19 @@
             </div>
             <p class="hint">Más de 6: <a class="ul" href="https://wa.me/543794684303?text=Hola%2C%20quiero%20consultar%20por%20un%20grupo%20o%20evento" target="_blank" rel="noopener">sesión privada</a>.</p>
           </fieldset>
-          <div class="step">
+          <div class="step" id="step-code">
             <label class="step-label" for="codigo"><b>04</b> Código de descuento</label>
             <input class="field" id="codigo" name="codigo" type="text" autocomplete="off" spellcheck="false" placeholder="Opcional">
+            <p class="code-msg" id="code-msg" aria-live="polite"></p>
           </div>
           <div class="step">
-            <label class="step-label" for="nombre"><b>05</b> Tus datos</label>
+            <label class="step-label" for="nombre"><b id="datos-n">05</b> Tus datos</label>
             <input class="field field-plain" id="nombre" name="nombre" type="text" autocomplete="name" placeholder="Nombre">
             <input class="field field-plain" id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="WhatsApp, con código de área">
             <input class="field field-plain" id="email" name="email" type="email" autocomplete="email" placeholder="Email (opcional)">
           </div>
           <div class="total">
-            <div class="total-line"><span id="total-label">Total, 1 persona</span><strong id="total" aria-live="polite">$50.000</strong></div>
+            <div class="total-line"><span id="total-label">Total, 1 persona</span><strong aria-live="polite"><s id="total-old" hidden></s><span id="total">$50.000</span></strong></div>
             <p class="book-msg" id="book-msg" role="alert"></p>
             <button class="btn btn-fill" id="send" type="submit">Reservar</button>
             <p class="hint" id="send-hint">Sin cargo hoy. Te confirmamos por WhatsApp con la dirección.</p>
@@ -679,7 +687,7 @@
       /* Reserva: horarios y reservas desde la planilla (Google Sheets vía Apps Script) */
       var CFG = window.TCE_CONFIG || {};
       var SHEET = String(CFG.SHEET_URL || '').trim();
-      var PRECIO = 50000, MAXPER = 6;
+      var PRECIO = 50000, UNIT = 50000, CODE_UNIT = null, CODE_OK = null, SHOW_CODE = true, MAXPER = 6, codeTimer = null, codeSeq = 0;
       var WA = 'https://wa.me/543794684303';
       var form = $('booking'), send = $('send'), total = $('total'), totalLabel = $('total-label');
       var datesEl = $('dates'), timesEl = $('times'), peopleEl = $('people'), msg = $('book-msg'), waAlt = $('wa-alt');
@@ -717,17 +725,25 @@
         var c = cur(), max = Math.max(1, Math.min(MAXPER, c ? c.available : MAXPER));
         peopleEl.querySelectorAll('input').forEach(function (el) { el.disabled = parseInt(el.value, 10) > max; });
         if (guests() > max) { var m = peopleEl.querySelector('input[value="' + max + '"]'); if (m) m.checked = true; }
-        $('fact-price').textContent = fmt(PRECIO) + ' por persona';
+        var fp = $('fact-price');
+        fp.textContent = '';
+        if (UNIT < PRECIO) { var o = document.createElement('s'); o.className = 'price-old'; o.textContent = fmt(PRECIO); fp.appendChild(o); }
+        fp.appendChild(document.createTextNode(fmt(UNIT) + ' por persona'));
+        $('step-code').hidden = !SHOW_CODE;
+        $('datos-n').textContent = SHOW_CODE ? '05' : '04';
         update();
       }
       function update() {
-        var n = guests(), c = cur();
-        total.textContent = fmt(PRECIO * n);
+        var n = guests(), c = cur(), unit = CODE_UNIT !== null ? CODE_UNIT : UNIT;
+        total.textContent = fmt(unit * n);
+        var old = $('total-old');
+        old.hidden = !(unit < PRECIO);
+        old.textContent = fmt(PRECIO * n);
         totalLabel.textContent = 'Total, ' + n + (n === 1 ? ' persona' : ' personas');
         var lines = ['Hola, quiero reservar una sesión.'];
         if (c) { lines.push('Fecha: ' + day(c.date).full); lines.push('Horario: ' + c.time); }
         lines.push('Personas: ' + n);
-        var code = $('codigo').value.trim();
+        var code = SHOW_CODE ? $('codigo').value.trim() : '';
         if (code) lines.push('Código de descuento: ' + code);
         waAlt.href = WA + '?text=' + encodeURIComponent(lines.join('\n'));
       }
@@ -737,6 +753,8 @@
           return { id: x.id || x.date + '_' + x.time, date: x.date, time: x.time, available: Math.max(0, Number(x.available) || 0) };
         });
         if (Number(d.price)) PRECIO = Number(d.price);
+        UNIT = d.finalPrice !== undefined && d.finalPrice !== null && !isNaN(Number(d.finalPrice)) ? Number(d.finalPrice) : PRECIO;
+        if (d.showCode !== undefined) SHOW_CODE = d.showCode !== false;
         if (Number(d.maxPerBooking)) MAXPER = Number(d.maxPerBooking);
         var keep = sessions.filter(function (s) { return s.id === selId && s.available > 0; })[0];
         var first = keep || sessions.filter(function (s) { return s.available > 0; }).sort(function (a, b) { return (a.date + a.time) < (b.date + b.time) ? -1 : 1; })[0] || null;
@@ -780,20 +798,47 @@
         } else if (t.name === 'horario') { selId = t.value; render(); }
         else update();
       });
-      form.addEventListener('input', update);
+      form.addEventListener('input', function (e) {
+        if (e.target.id === 'codigo') checkCode();
+        update();
+      });
+      function checkCode() {
+        clearTimeout(codeTimer);
+        var code = $('codigo').value.trim(), seq = ++codeSeq;
+        CODE_UNIT = null; CODE_OK = null; $('code-msg').textContent = '';
+        if (!code || !SHEET || demo) return;
+        codeTimer = setTimeout(function () {
+          fetch(SHEET + (SHEET.indexOf('?') >= 0 ? '&' : '?') + 'action=code&code=' + encodeURIComponent(code) + '&t=' + Date.now(), { method: 'GET', redirect: 'follow' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (seq !== codeSeq || !d || d.valid === undefined) return;
+              CODE_OK = !!d.valid;
+              if (d.valid) {
+                CODE_UNIT = Number(d.finalPrice);
+                $('code-msg').textContent = 'Código aplicado: ' + fmt(CODE_UNIT) + ' por persona.';
+              } else {
+                $('code-msg').textContent = 'Ese código no es válido.';
+              }
+              update();
+            })
+            .catch(function () {});
+        }, 500);
+      }
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         if (sending) return;
         var c = cur(), n = guests();
-        var name = $('nombre').value.trim(), phone = $('telefono').value.trim(), email = $('email').value.trim(), code = $('codigo').value.trim();
+        var name = $('nombre').value.trim(), phone = $('telefono').value.trim(), email = $('email').value.trim(), code = SHOW_CODE ? $('codigo').value.trim() : '';
         if (!c) return setMsg('Elegí una fecha y un horario.');
+        if (code && CODE_OK === false) { $('codigo').focus(); return setMsg('Revisá el código de descuento o dejalo vacío.'); }
         if (name.length < 2) { $('nombre').focus(); return setMsg('Ingresá tu nombre.'); }
         if (phone.replace(/\D/g, '').length < 8) { $('telefono').focus(); return setMsg('Ingresá un WhatsApp válido, con código de área.'); }
         if (email && !/^\S+@\S+\.\S+$/.test(email)) { $('email').focus(); return setMsg('Revisá el email o dejalo vacío.'); }
         setMsg('');
-        function done() {
+        function done(serverTotal) {
+          var tot = Number(serverTotal) || (CODE_UNIT !== null ? CODE_UNIT : UNIT) * n;
           $('done-title').textContent = 'Listo, ' + name.split(' ')[0] + '.';
-          $('done-text').textContent = 'Reservaste ' + (n === 1 ? '1 lugar' : n + ' lugares') + ' para el ' + day(c.date).full + ' a las ' + c.time + '. Total ' + fmt(PRECIO * n) + '.';
+          $('done-text').textContent = 'Reservaste ' + (n === 1 ? '1 lugar' : n + ' lugares') + ' para el ' + day(c.date).full + ' a las ' + c.time + '. Total ' + fmt(tot) + '.';
           form.hidden = true; $('book-done').hidden = false;
         }
         if (demo) { c.available -= n; return done(); }
@@ -806,7 +851,7 @@
           .then(function (d) {
             if (d && d.sessions) apply(d, false);
             if (!d || !d.ok) throw new Error((d && d.error) || 'No pudimos guardar la reserva.');
-            done();
+            done(d.total);
           })
           .catch(function (err) {
             setMsg((err && err.message && err.message !== 'Failed to fetch' ? err.message : 'No pudimos guardar la reserva.') + ' Probá de nuevo o pedí tu lugar por WhatsApp.');
@@ -814,7 +859,7 @@
           .then(function () { sending = false; send.disabled = false; send.textContent = 'Reservar'; });
       });
       $('book-again').addEventListener('click', function () {
-        $('book-done').hidden = true; form.hidden = false; load();
+        $('book-done').hidden = true; form.hidden = false; $('codigo').value = ''; CODE_UNIT = null; CODE_OK = null; $('code-msg').textContent = ''; load();
       });
       load();
 
