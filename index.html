@@ -60,7 +60,7 @@
 
     /* ================= BOTONES ================= */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center;
+      display: inline-flex; align-items: center; justify-content: center; text-align: center;
       min-height: 48px; padding: 0 22px;
       font-family: var(--font-sans); font-size: 13px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase;
       border: 1px solid var(--ink); cursor: pointer;
@@ -190,6 +190,10 @@
     .chip input:checked + span small { color: var(--ground); }
     .book-msg { margin: 0; font-size: 14px; line-height: 20px; color: var(--crema); }
     .book-msg:empty { display: none; }
+    .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+    .wait-intro { padding-top: 26px; padding-bottom: 24px; }
+    .wait-kicker { margin: 0; font-size: 12px; line-height: 16px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--crema); }
+    .wait-lead { margin: 10px 0 0; font-size: 16px; line-height: 24px; color: var(--ink); max-width: 38ch; }
     .book-done { padding: 28px 20px; display: flex; flex-direction: column; gap: 16px; }
     .book-done[hidden] { display: none; }
     .book-done p { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink-soft); }
@@ -375,7 +379,7 @@
         <a class="ul" href="#incluye">Qué incluye</a>
         <a class="ul" href="#grupos">Grupos</a>
       </div>
-      <a class="btn btn-fill btn-sm" href="#reservar">Reservar</a>
+      <a class="btn btn-fill btn-sm" href="#reservar" data-cta="Reservar" data-cta-wait="Lista de espera">Reservar</a>
     </nav>
   </header>
 
@@ -391,7 +395,7 @@
         <div class="hero-body" id="hero-copy">
           <h1 class="hero-title" id="hero-title"><span>Coffee,</span><span>experienced differently.</span></h1>
           <div class="hero-actions">
-            <a class="btn btn-fill" href="#reservar">Reservar tu lugar</a>
+            <a class="btn btn-fill" href="#reservar" data-cta="Reservar tu lugar" data-cta-wait="Anotarme en la lista de espera">Reservar tu lugar</a>
             <a class="btn btn-line" href="#experiencia">Ver la experiencia</a>
           </div>
         </div>
@@ -515,17 +519,17 @@
     <section class="chapter col" id="reservar" aria-labelledby="res-title">
       <div class="chapter-head">
         <h2 class="chapter-title" id="res-title">03<span>/ Reservar</span></h2>
-        <p class="chapter-sub">Solo con reserva · Confirmación por WhatsApp</p>
+        <p class="chapter-sub" id="res-sub">Solo con reserva · Confirmación por WhatsApp</p>
       </div>
       <div class="book">
         <div class="reveal">
-          <p class="display">Reservá tu lugar en la barra.</p>
+          <p class="display" id="res-display">Reservá tu lugar en la barra.</p>
           <dl class="facts" style="margin-top:40px">
             <div class="fact"><dt>Precio</dt><dd id="fact-price">$50.000 por persona</dd></div>
             <div class="fact"><dt>Duración</dt><dd>90 minutos</dd></div>
             <div class="fact"><dt>Cupo</dt><dd>Hasta 6 personas</dd></div>
           </dl>
-          <p class="note">La dirección exacta se envía por WhatsApp al confirmar tu reserva.</p>
+          <p class="note" id="res-note">La dirección exacta se envía por WhatsApp al confirmar tu reserva.</p>
         </div>
 
         <div class="flow reveal">
@@ -533,7 +537,7 @@
           <fieldset class="step">
             <legend><b>01</b> Fecha</legend>
             <div class="chips" id="dates"><span class="hint" style="margin:0">Cargando fechas…</span></div>
-            <p class="hint" id="dates-hint">Solo días con lugar, tomados de la planilla de reservas.</p>
+            <p class="hint" id="dates-hint">¿Ninguna fecha te sirve? <button type="button" class="ul linkbtn" data-open-wait>Anotate en la lista de espera</button>.</p>
           </fieldset>
           <fieldset class="step">
             <legend><b>02</b> Horario</legend>
@@ -571,10 +575,39 @@
             <a class="ul hint" id="wa-alt" href="https://wa.me/543794684303?text=Hola%2C%20quiero%20reservar%20una%20sesi%C3%B3n" target="_blank" rel="noopener">O pedí tu lugar por WhatsApp</a>
           </div>
         </form>
+        <form id="waitlist" novalidate hidden>
+          <div class="step wait-intro">
+            <p class="wait-kicker">Lista de espera</p>
+            <p class="wait-lead" id="wait-lead">Abrimos pocas fechas y con pocos lugares. Anotate y te escribimos por WhatsApp antes de abrir las próximas.</p>
+          </div>
+          <fieldset class="step">
+            <legend><b>01</b> ¿Cuántos serían?</legend>
+            <div class="chips" id="wpeople">
+              <label class="chip"><input type="radio" name="wpersonas" value="1" checked><span>1</span></label>
+              <label class="chip"><input type="radio" name="wpersonas" value="2"><span>2</span></label>
+              <label class="chip"><input type="radio" name="wpersonas" value="3"><span>3</span></label>
+              <label class="chip"><input type="radio" name="wpersonas" value="4"><span>4</span></label>
+              <label class="chip"><input type="radio" name="wpersonas" value="5"><span>5</span></label>
+              <label class="chip"><input type="radio" name="wpersonas" value="6"><span>6</span></label>
+            </div>
+          </fieldset>
+          <div class="step">
+            <label class="step-label" for="wnombre"><b>02</b> Tus datos</label>
+            <input class="field field-plain" id="wnombre" name="wnombre" type="text" autocomplete="name" placeholder="Nombre">
+            <input class="field field-plain" id="wtelefono" name="wtelefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="WhatsApp, con código de área">
+            <input class="field field-plain" id="wemail" name="wemail" type="email" autocomplete="email" placeholder="Email (opcional)">
+          </div>
+          <div class="total">
+            <p class="book-msg" id="wait-msg" role="alert"></p>
+            <button class="btn btn-fill" id="wsend" type="submit">Anotarme en la lista</button>
+            <p class="hint">Sin cargo y sin compromiso. Te escribimos solo cuando abramos fechas.</p>
+            <button type="button" class="ul hint linkbtn" id="wait-back" hidden>Volver a las fechas disponibles</button>
+          </div>
+        </form>
         <div class="book-done" id="book-done" hidden>
           <p class="display" id="done-title">Listo.</p>
           <p id="done-text"></p>
-          <p>Te escribimos por WhatsApp con la dirección exacta y cómo llegar.</p>
+          <p id="done-after">Te escribimos por WhatsApp con la dirección exacta y cómo llegar.</p>
           <button class="btn btn-line" id="book-again" type="button">Hacer otra reserva</button>
         </div>
         </div>
@@ -612,7 +645,7 @@
   <div class="progress" aria-hidden="true"><span class="progress-n" id="pg-n">000</span><span class="progress-track"><span id="pg-bar"></span></span></div>
 
   <div class="dock" id="dock" aria-hidden="true">
-    <a class="btn btn-fill" href="#reservar" tabindex="-1">Reservar tu lugar</a>
+    <a class="btn btn-fill" href="#reservar" tabindex="-1" data-cta="Reservar tu lugar" data-cta-wait="Anotarme en la lista de espera">Reservar tu lugar</a>
   </div>
 
   <script src="https://unpkg.com/lenis@1.3.25/dist/lenis.min.js"></script>
@@ -698,7 +731,7 @@
       var WA = 'https://wa.me/543794684303';
       var form = $('booking'), send = $('send'), total = $('total'), totalLabel = $('total-label');
       var datesEl = $('dates'), timesEl = $('times'), peopleEl = $('people'), msg = $('book-msg'), waAlt = $('wa-alt');
-      var sessions = [], demo = false, selDay = null, selId = null, sending = false;
+      var sessions = [], demo = false, selDay = null, selId = null, sending = false, WAIT = false, WAIT_ONLY = false, wsending = false;
       var DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
       var DOWF = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
       var MONF = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -738,7 +771,23 @@
         fp.appendChild(document.createTextNode(fmt(UNIT) + ' por persona'));
         $('step-code').hidden = !SHOW_CODE;
         $('datos-n').textContent = SHOW_CODE ? '05' : '04';
+        setWait(!!(SHEET || demo) && (WAIT_ONLY || !days.length), false);
         update();
+      }
+      /* Sin turnos (o solo lista de espera desde la planilla): todo lleva a la lista */
+      function setWait(on, manual) {
+        var full = on && !manual;
+        WAIT = full;
+        document.querySelectorAll('[data-cta]').forEach(function (a) { a.textContent = full ? a.getAttribute('data-cta-wait') : a.getAttribute('data-cta'); });
+        $('res-sub').textContent = full ? 'Lista de espera · Aviso por WhatsApp' : 'Solo con reserva · Confirmación por WhatsApp';
+        $('res-display').textContent = full ? 'Las próximas fechas se abren pronto.' : 'Reservá tu lugar en la barra.';
+        $('res-note').textContent = full ? 'Quienes están en la lista se enteran primero y eligen fecha antes que nadie.' : 'La dirección exacta se envía por WhatsApp al confirmar tu reserva.';
+        if (!$('book-done').hidden) return;
+        form.hidden = !!on; $('waitlist').hidden = !on;
+        $('wait-back').hidden = full || !on;
+        $('wait-lead').textContent = full
+          ? 'Abrimos pocas fechas y con pocos lugares. Anotate y te escribimos por WhatsApp antes de abrir las próximas.'
+          : 'Si ninguna fecha te sirve, anotate y te escribimos por WhatsApp cuando abramos nuevas.';
       }
       function update() {
         var n = guests(), c = cur(), unit = CODE_UNIT !== null ? CODE_UNIT : UNIT;
@@ -763,6 +812,7 @@
         UNIT = d.finalPrice !== undefined && d.finalPrice !== null && !isNaN(Number(d.finalPrice)) ? Number(d.finalPrice) : PRECIO;
         if (d.showCode !== undefined) SHOW_CODE = d.showCode !== false;
         if (Number(d.maxPerBooking)) MAXPER = Number(d.maxPerBooking);
+        WAIT_ONLY = d.waitlistOnly === true;
         var keep = sessions.filter(function (s) { return s.id === selId && s.available > 0; })[0];
         var first = keep || sessions.filter(function (s) { return s.available > 0; }).sort(function (a, b) { return (a.date + a.time) < (b.date + b.time) ? -1 : 1; })[0] || null;
         selId = first ? first.id : null;
@@ -865,7 +915,47 @@
           })
           .then(function () { sending = false; send.disabled = false; send.textContent = 'Reservar'; });
       });
+      document.querySelectorAll('[data-open-wait]').forEach(function (b) {
+        b.addEventListener('click', function () { setWait(true, true); $('wnombre').focus(); });
+      });
+      $('wait-back').addEventListener('click', function () { setWait(false, true); });
+      var wform = $('waitlist'), wsend = $('wsend');
+      wform.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (wsending) return;
+        var wm = $('wait-msg');
+        var el = wform.querySelector('input[name="wpersonas"]:checked'), n = el ? parseInt(el.value, 10) : 1;
+        var name = $('wnombre').value.trim(), phone = $('wtelefono').value.trim(), email = $('wemail').value.trim();
+        if (name.length < 2) { $('wnombre').focus(); wm.textContent = 'Ingresá tu nombre.'; return; }
+        if (phone.replace(/\D/g, '').length < 8) { $('wtelefono').focus(); wm.textContent = 'Ingresá un WhatsApp válido, con código de área.'; return; }
+        if (email && !/^\S+@\S+\.\S+$/.test(email)) { $('wemail').focus(); wm.textContent = 'Revisá el email o dejalo vacío.'; return; }
+        wm.textContent = '';
+        function wdone() {
+          $('done-title').textContent = 'Estás en la lista, ' + name.split(' ')[0] + '.';
+          $('done-text').textContent = 'Te anotamos para ' + (n === 1 ? '1 persona' : n + ' personas') + '.';
+          $('done-after').textContent = 'Te escribimos por WhatsApp antes de abrir las próximas fechas.';
+          $('book-again').hidden = true;
+          wform.hidden = true; form.hidden = true; $('book-done').hidden = false;
+        }
+        if (demo || !SHEET) {
+          if (demo) return wdone();
+          window.open(WA + '?text=' + encodeURIComponent('Hola, quiero anotarme en la lista de espera.\nPersonas: ' + n), '_blank', 'noopener');
+          return;
+        }
+        wsending = true; wsend.disabled = true; wsend.textContent = 'Anotando…';
+        fetch(SHEET, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'waitlist', guests: n, name: name, phone: phone, email: email }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d || !d.ok || !d.waitlist) throw new Error((d && d.error) || 'No pudimos anotarte.');
+            wdone();
+          })
+          .catch(function (err) {
+            wm.textContent = (err && err.message && err.message !== 'Failed to fetch' ? err.message : 'No pudimos anotarte.') + ' Probá de nuevo o escribinos por WhatsApp.';
+          })
+          .then(function () { wsending = false; wsend.disabled = false; wsend.textContent = 'Anotarme en la lista'; });
+      });
       $('book-again').addEventListener('click', function () {
+        $('book-again').hidden = false; $('done-after').textContent = 'Te escribimos por WhatsApp con la dirección exacta y cómo llegar.';
         $('book-done').hidden = true; form.hidden = false; $('codigo').value = ''; CODE_UNIT = null; CODE_OK = null; $('code-msg').textContent = ''; load();
       });
       load();
