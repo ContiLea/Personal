@@ -239,11 +239,15 @@
     .film-steps { display: none; }
     .motion .film-steps { display: block; flex: 1; }
     .motion .hero-foot .specs, .motion .hero-foot .video-toggle { display: none; }
-    .film-steps ol { margin: 0 0 12px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 11px; line-height: 16px; letter-spacing: 0.12em; text-transform: uppercase; }
-    .film-steps li { color: var(--ink-soft); opacity: 0.6; transition: color 300ms var(--ease-out), opacity 300ms var(--ease-out); }
+    .film-steps { touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: pointer; }
+    .film-steps ol { margin: 0 0 4px; padding: 0; list-style: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; font-size: 11px; line-height: 16px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .film-steps li { flex: 0 1 auto; padding: 8px 0; text-align: center; color: var(--ink-soft); opacity: 0.6; transition: color 300ms var(--ease-out), opacity 300ms var(--ease-out); }
+    @media (max-width: 699px) { .film-steps ol { gap: 6px; font-size: 10px; line-height: 13px; letter-spacing: 0.04em; } }
     .film-steps li.is-on { color: var(--crema); opacity: 1; }
-    .film-rail { height: 1px; background: var(--rule); }
+    .film-rail { position: relative; height: 1px; margin: 8px 0 6px; background: var(--rule); }
     .film-rail span { display: block; height: 1px; background: var(--crema); transform: scaleX(0); transform-origin: left center; }
+    .film-rail .film-dot { position: absolute; top: 0; left: 0; width: 7px; height: 7px; margin: -3px 0 0 -3.5px; border-radius: 50%; background: var(--rule); transition: background-color 300ms var(--ease-out); }
+    .film-rail .film-dot.is-past { background: var(--crema); }
 
     /* Progreso de la página */
     .progress { display: none; }
@@ -258,8 +262,11 @@
     .strip { overflow: hidden; border-bottom: 1px solid var(--rule); padding: 22px 0; }
     .strip-track { display: flex; flex-wrap: wrap; justify-content: center; padding: 0 var(--pad); }
     .motion .strip-track { flex-wrap: nowrap; justify-content: flex-start; width: max-content; padding: 0; will-change: transform; }
-    .strip-track span { font-family: var(--font-display); font-style: italic; font-size: clamp(22px, 2.6vw, 34px); line-height: 1.3; color: var(--ink-soft); white-space: nowrap; padding: 0 22px; }
-    .strip-track i { font-style: normal; color: var(--crema); }
+    .strip { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+    .strip.is-drag { cursor: grabbing; }
+    .strip-track span, .strip-track i { font-family: var(--font-display); font-size: clamp(22px, 2.6vw, 34px); line-height: 1.3; white-space: nowrap; }
+    .strip-track span { font-style: italic; color: var(--ink-soft); }
+    .strip-track i { font-style: normal; color: var(--crema); padding: 0 0.7em; }
     .strip-dup { display: none; }
     .motion .strip-dup { display: contents; }
 
@@ -410,8 +417,8 @@
     <!-- Franja de datos -->
     <div class="strip" aria-hidden="true">
       <div class="strip-track" id="strip">
-        <span>90 minutos <i>·</i></span><span>3 espressos <i>·</i></span><span>Pastelería fresca <i>·</i></span><span>Hasta 6 personas <i>·</i></span><span>Flair 58+ <i>·</i></span><span>Hablar, tocar, experimentar <i>·</i></span><span>Solo con reserva <i>·</i></span>
-        <span class="strip-dup"><span>90 minutos <i>·</i></span><span>3 espressos <i>·</i></span><span>Pastelería fresca <i>·</i></span><span>Hasta 6 personas <i>·</i></span><span>Flair 58+ <i>·</i></span><span>Hablar, tocar, experimentar <i>·</i></span><span>Solo con reserva <i>·</i></span></span>
+        <span>90 minutos</span><i>·</i><span>3 espressos</span><i>·</i><span>Pastelería fresca</span><i>·</i><span>Hasta 6 personas</span><i>·</i><span>Flair 58+</span><i>·</i><span>Hablar, tocar, experimentar</span><i>·</i><span>Solo con reserva</span><i>·</i>
+        <span class="strip-dup"><span>90 minutos</span><i>·</i><span>3 espressos</span><i>·</i><span>Pastelería fresca</span><i>·</i><span>Hasta 6 personas</span><i>·</i><span>Flair 58+</span><i>·</i><span>Hablar, tocar, experimentar</span><i>·</i><span>Solo con reserva</span><i>·</i></span>
       </div>
     </div>
 
@@ -881,11 +888,87 @@
       });
 
       /* Scroll suave */
-      var lenis = null, vel = 0;
+      var lenis = null, vel = 0, mx = 0;
       if (window.Lenis) {
         lenis = new window.Lenis({ lerp: 0.09, wheelMultiplier: 1, anchors: { offset: -76 }, autoRaf: false });
         lenis.on('scroll', function (e) { vel = e.velocity || 0; chrome(); });
       }
+
+      /* Barra de fases: puntos al centro de cada palabra; se toca o se arrastra */
+      var STEP0 = 0.17, STEPW = 0.205;
+      var bar = steps[0].parentNode.parentNode;
+      var dots = [], centers = [0.125, 0.375, 0.625, 0.875], pMid = [];
+      for (var si = 0; si < steps.length; si++) {
+        var dot = document.createElement('i'); dot.className = 'film-dot'; rail.parentNode.appendChild(dot); dots.push(dot);
+        pMid.push(STEP0 + si * STEPW + STEPW / 2);
+      }
+      function measure() {
+        var rr = rail.parentNode.getBoundingClientRect();
+        if (!rr.width) return;
+        for (var k = 0; k < steps.length; k++) {
+          var lr = steps[k].getBoundingClientRect();
+          centers[k] = clamp((lr.left + lr.width / 2 - rr.left) / rr.width);
+          dots[k].style.left = (centers[k] * 100).toFixed(3) + '%';
+        }
+      }
+      function railFill(pp) {
+        var xs = [0].concat(centers, [1]), ps = [0].concat(pMid, [1]);
+        for (var k = 1; k < ps.length; k++) if (pp <= ps[k]) return xs[k - 1] + (xs[k] - xs[k - 1]) * clamp((pp - ps[k - 1]) / (ps[k] - ps[k - 1]));
+        return 1;
+      }
+      function railToP(x) {
+        var xs = [0].concat(centers, [1]), ps = [0].concat(pMid, [1]);
+        for (var k = 1; k < xs.length; k++) if (x <= xs[k]) return ps[k - 1] + (ps[k] - ps[k - 1]) * clamp((x - xs[k - 1]) / ((xs[k] - xs[k - 1]) || 1));
+        return 1;
+      }
+      function filmTo(pp, now) {
+        var top = film.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+        var y = top + clamp(pp) * Math.max(0, film.offsetHeight - window.innerHeight);
+        if (lenis) lenis.scrollTo(y, { immediate: !!now, lock: false });
+        else window.scrollTo({ top: y, behavior: now ? 'auto' : 'smooth' });
+      }
+      measure();
+      window.addEventListener('resize', measure);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+      var barDrag = null;
+      bar.addEventListener('pointerdown', function (e) { barDrag = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId }; });
+      bar.addEventListener('pointermove', function (e) {
+        if (!barDrag || barDrag.id !== e.pointerId) return;
+        if (!barDrag.moved && Math.abs(e.clientX - barDrag.x) > 6 && Math.abs(e.clientX - barDrag.x) > Math.abs(e.clientY - barDrag.y)) {
+          barDrag.moved = true; try { bar.setPointerCapture(e.pointerId); } catch (x) {}
+        }
+        if (barDrag.moved) {
+          var rr = rail.parentNode.getBoundingClientRect();
+          filmTo(railToP(clamp((e.clientX - rr.left) / rr.width)), true);
+        }
+      });
+      function barUp(e) {
+        if (!barDrag) return;
+        if (!barDrag.moved && e.type === 'pointerup') {
+          var hit = -1;
+          for (var k = 0; k < steps.length; k++) { var lr = steps[k].getBoundingClientRect(); if (e.clientX >= lr.left - 6 && e.clientX <= lr.right + 6) hit = k; }
+          if (hit < 0) { var rr = rail.parentNode.getBoundingClientRect(); filmTo(railToP(clamp((e.clientX - rr.left) / rr.width)), false); }
+          else filmTo(pMid[hit], false);
+        }
+        barDrag = null;
+      }
+      bar.addEventListener('pointerup', barUp);
+      bar.addEventListener('pointercancel', barUp);
+
+      /* Cinta de datos: se puede arrastrar con el dedo o el mouse */
+      var stripBox = strip.parentNode, stripDrag = null;
+      stripBox.addEventListener('pointerdown', function (e) { stripDrag = { x: e.clientX, y: e.clientY, last: e.clientX, moved: false, id: e.pointerId }; });
+      stripBox.addEventListener('pointermove', function (e) {
+        if (!stripDrag || stripDrag.id !== e.pointerId) return;
+        if (!stripDrag.moved && Math.abs(e.clientX - stripDrag.x) > 6 && Math.abs(e.clientX - stripDrag.x) > Math.abs(e.clientY - stripDrag.y)) {
+          stripDrag.moved = true; stripBox.classList.add('is-drag'); try { stripBox.setPointerCapture(e.pointerId); } catch (x) {}
+        }
+        if (stripDrag.moved) { mx += e.clientX - stripDrag.last; }
+        stripDrag.last = e.clientX;
+      });
+      function stripUp() { stripDrag = null; stripBox.classList.remove('is-drag'); }
+      stripBox.addEventListener('pointerup', stripUp);
+      stripBox.addEventListener('pointercancel', stripUp);
 
       /* Video: corre solo arriba de todo; al bajar, avanza con el scroll */
       var scrub = false, smooth = 0, lastSeek = -1, seekAt = 0;
@@ -893,7 +976,6 @@
       video.loop = true;
       tryPlay();
 
-      var mx = 0;
       function frame(time) {
         requestAnimationFrame(frame);
         if (lenis) lenis.raf(time);
@@ -941,15 +1023,18 @@
             if (o > 0.5) active = i;
           }
           for (var j = 0; j < steps.length; j++) steps[j].classList.toggle('is-on', j === active);
-          rail.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+          var fill = railFill(p);
+          rail.style.transform = 'scaleX(' + fill.toFixed(4) + ')';
+          for (var jd = 0; jd < dots.length; jd++) dots[jd].classList.toggle('is-past', fill >= centers[jd] - 0.002);
         }
 
         /* Franja de datos: lenta, apenas más rápida si scrolleás rápido */
         var sr = strip.getBoundingClientRect();
         if (sr.bottom > 0 && sr.top < vh) {
           var half = strip.scrollWidth / 2 || 1;
-          mx -= 0.35 + Math.min(3, Math.abs(vel) * 0.15);
-          if (mx <= -half) mx += half;
+          if (!stripDrag || !stripDrag.moved) mx -= 0.35 + Math.min(3, Math.abs(vel) * 0.15);
+          while (mx <= -half) mx += half;
+          while (mx > 0) mx -= half;
           strip.style.transform = 'translate3d(' + mx.toFixed(2) + 'px,0,0)';
         }
 
