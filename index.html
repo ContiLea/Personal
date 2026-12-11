@@ -1062,12 +1062,14 @@
       document.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('a[href="#reservar"]');
         if (!a) return;
-        var t = document.getElementById('res-display'); t = t && (t.closest('.book') || t);
-        if (!t) return;
+        var d = document.getElementById('res-display');
+        if (!d) return;
+        var t = d.closest('.book') || d;
+        var mt = t === d ? 0 : (parseFloat(getComputedStyle(d).marginTop) || 0);
         e.preventDefault(); e.stopPropagation();
         var hd = document.querySelector('.site-header');
         var off = (hd ? hd.getBoundingClientRect().bottom : 70) + 24;
-        var y = t.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - off;
+        var y = t.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) + mt - off;
         if (lenis) lenis.scrollTo(y, { lock: false }); else window.scrollTo({ top: y, behavior: 'smooth' });
         if (history.replaceState) history.replaceState(null, '', '#reservar');
       }, true);
