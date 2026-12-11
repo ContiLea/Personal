@@ -550,7 +550,7 @@
           <fieldset class="step">
             <legend><b>01</b> Fecha</legend>
             <div class="chips" id="dates"><span class="hint" style="margin:0">Cargando fechas…</span></div>
-            <p class="hint" id="dates-hint">¿No podés en estas fechas? <button type="button" class="ul linkbtn" data-open-wait>Anotate en la lista de espera</button> y te avisamos de las próximas.</p>
+            <p class="hint" id="dates-hint">¿No podés en estas fechas? <button type="button" class="ul linkbtn" data-open-wait>Anotate en la lista de espera</button> para ser el primero en enterarte de las próximas sesiones.</p>
           </fieldset>
           <fieldset class="step">
             <legend><b>02</b> Horario</legend>
@@ -614,7 +614,7 @@
           <div class="total">
             <p class="book-msg" id="wait-msg" role="alert"></p>
             <button class="btn btn-fill" id="wsend" type="submit">Anotarme en la lista</button>
-            <p class="hint">Sin cargo y sin compromiso. Te escribimos solo cuando abramos fechas.</p>
+            <p class="hint">Sin cargo y sin compromiso.</p>
             <button type="button" class="ul hint linkbtn" id="wait-back" hidden>Volver a las fechas disponibles</button>
           </div>
         </form>
@@ -814,7 +814,7 @@
         $('wait-back').hidden = full || !on;
         $('wait-lead').textContent = full
           ? 'Abrimos pocas fechas y con pocos lugares. Anotate para ser el primero en enterarte de las próximas sesiones.'
-          : 'Si ninguna fecha te sirve, anotate y te escribimos por WhatsApp cuando abramos nuevas.';
+          : 'Si ninguna fecha te sirve, anotate para ser el primero en enterarte de las próximas sesiones.';
       }
       function update() {
         var n = guests(), c = cur(), unit = CODE_UNIT !== null ? CODE_UNIT : UNIT;
@@ -973,7 +973,7 @@
         function wdone() {
           $('done-title').textContent = 'Estás en la lista, ' + name.split(' ')[0] + '.';
           $('done-text').textContent = 'Te anotamos para ' + (n === 1 ? '1 persona' : n + ' personas') + '.';
-          $('done-after').textContent = 'Te escribimos por WhatsApp antes de abrir las próximas fechas.';
+          $('done-after').textContent = 'Vas a ser el primero en enterarte de las próximas sesiones.';
           $('book-again').hidden = true; $('pay').hidden = true;
           wform.hidden = true; form.hidden = true; $('book-done').hidden = false;
         }
