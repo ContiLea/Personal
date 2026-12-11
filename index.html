@@ -182,9 +182,9 @@
     .off { display: inline-block; margin-left: 8px; padding: 2px 8px; font-family: var(--font-sans); font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; background: var(--crema); color: var(--ground); vertical-align: 2px; }
     .pay { margin: 20px 0 24px; display: grid; gap: 14px; }
     .pay-lead { margin: 0; }
-    .pay-alias { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid var(--ink-soft); }
+    .pay-alias { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid var(--ink-soft); }
     .pay-alias > div { display: grid; gap: 2px; min-width: 0; }
-    .pay-alias strong { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 28px; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .pay-alias strong { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 28px; letter-spacing: -0.01em; white-space: nowrap; }
     .pay-k { font-size: 12px; line-height: 16px; color: var(--ink-soft); }
     .pay .btn-fill { width: 100%; }
     .save { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--crema); text-align: right; }
@@ -932,6 +932,7 @@
           $('pay').hidden = false;
           $('done-after').textContent = ADDR ? 'Te esperamos en ' + ADDR + '. Cuando llegue el comprobante te confirmamos por WhatsApp.' : 'Cuando llegue el comprobante te confirmamos por WhatsApp, con la dirección exacta y cómo llegar.';
           form.hidden = true; $('waitlist').hidden = true; $('book-done').hidden = false;
+          keepInView($('book-done'));
         }
         if (demo) { c.available -= n; return done(); }
         sending = true; send.disabled = true; send.textContent = 'Reservando…';
@@ -968,6 +969,15 @@
           }, 2500);
         });
       }
+      // Tras reservar o anotarse, deja la confirmación a la vista (el formulario se achica y la página se corre).
+      function keepInView(el) {
+        requestAnimationFrame(function () {
+          var top = el.getBoundingClientRect().top;
+          if (top > 70 && top < window.innerHeight * 0.4) return;
+          var y = top + window.scrollY - 90;
+          if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+        });
+      }
       document.querySelectorAll('[data-open-wait]').forEach(function (b) {
         b.addEventListener('click', function () { setWait(true, true); $('wnombre').focus(); });
       });
@@ -993,6 +1003,7 @@
           $('done-after').textContent = 'Vas a ser el primero en enterarte de las próximas sesiones.';
           $('book-again').hidden = true; $('pay').hidden = true;
           wform.hidden = true; form.hidden = true; $('book-done').hidden = false;
+          keepInView($('book-done'));
         }
         if (demo || !SHEET) {
           if (demo) return wdone();
@@ -1039,6 +1050,7 @@
       if (window.Lenis) {
         lenis = new window.Lenis({ lerp: 0.09, wheelMultiplier: 1, anchors: { offset: -76 }, autoRaf: false });
         lenis.on('scroll', function (e) { vel = e.velocity || 0; chrome(); });
+        window.__lenis = lenis;
       }
 
       /* Barra de fases: puntos al centro de cada palabra; se toca o se arrastra */
