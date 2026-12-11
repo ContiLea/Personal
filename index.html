@@ -592,7 +592,7 @@
         <form id="waitlist" novalidate hidden>
           <div class="step wait-intro">
             <p class="wait-kicker">Lista de espera</p>
-            <p class="wait-lead" id="wait-lead">Abrimos pocas fechas y con pocos lugares. Anotate y te escribimos por WhatsApp antes de abrir las próximas.</p>
+            <p class="wait-lead" id="wait-lead">Abrimos pocas fechas y con pocos lugares. Anotate para ser el primero en enterarte de las próximas sesiones.</p>
           </div>
           <fieldset class="step">
             <legend><b>01</b> ¿Cuántos serían?</legend>
@@ -813,7 +813,7 @@
         form.hidden = !!on; $('waitlist').hidden = !on;
         $('wait-back').hidden = full || !on;
         $('wait-lead').textContent = full
-          ? 'Abrimos pocas fechas y con pocos lugares. Anotate y te escribimos por WhatsApp antes de abrir las próximas.'
+          ? 'Abrimos pocas fechas y con pocos lugares. Anotate para ser el primero en enterarte de las próximas sesiones.'
           : 'Si ninguna fecha te sirve, anotate y te escribimos por WhatsApp cuando abramos nuevas.';
       }
       function update() {
