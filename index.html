@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#030003">
   <title>The Coffee Experience — Espresso en la Flair 58+, solo con reserva</title>
-  <meta name="description" content="Una experiencia de espresso de 90 minutos. Hasta 6 personas preparan tres espressos en la Flair 58+ y prueban orígenes distintos, con pastelería fresca. Solo con reserva.">
+  <meta name="description" content="Una experiencia de espresso de 2 horas. Hasta 6 personas preparan tres espressos en la Flair 58+ y prueban orígenes distintos, con pastelería fresca. Solo con reserva.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:title" content="The Coffee Experience">
-  <meta property="og:description" content="Una experiencia de espresso de 90 minutos en la Flair 58+. Hasta 6 personas. Solo con reserva.">
+  <meta property="og:description" content="Una experiencia de espresso de 2 horas en la Flair 58+. Hasta 6 personas. Solo con reserva.">
   <meta property="og:image" content="/assets/img/propias/extraccion-1200.webp">
   <meta property="og:type" content="website">
   <!-- CONFIGURACIÓN DEL SITIO
@@ -179,6 +179,15 @@
     .field::placeholder { color: var(--acero); text-transform: none; letter-spacing: 0; }
     .field:hover { border-color: var(--ink-soft); }
     .price-old { text-decoration: line-through; color: var(--ink-soft); margin-right: 8px; }
+    .off { display: inline-block; margin-left: 8px; padding: 2px 8px; font-family: var(--font-sans); font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; background: var(--crema); color: var(--ground); vertical-align: 2px; }
+    .pay { margin: 20px 0 24px; display: grid; gap: 14px; }
+    .pay-lead { margin: 0; }
+    .pay-alias { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid var(--ink-soft); }
+    .pay-alias > div { display: grid; gap: 2px; min-width: 0; }
+    .pay-alias strong { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 28px; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .pay-k { font-size: 12px; line-height: 16px; color: var(--ink-soft); }
+    .pay .btn-fill { width: 100%; }
+    .save { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--crema); text-align: right; }
     .total-line strong s { font-size: 18px; line-height: 20px; color: var(--ink-soft); margin-right: 10px; letter-spacing: 0; }
     .code-msg { clear: both; margin: 10px 0 0; font-size: 13px; line-height: 18px; color: var(--crema); }
     .code-msg:empty { display: none; }
@@ -407,7 +416,7 @@
         </ol>
         <div class="hero-foot">
           <ul class="specs" aria-label="Datos de la sesión">
-            <li>90 minutos</li><li>3 espressos por persona</li><li>Pastelería fresca</li><li>Hasta 6 personas</li>
+            <li>2 horas</li><li>3 espressos por persona</li><li>Pastelería fresca</li><li>Hasta 6 personas</li>
           </ul>
           <div class="film-steps" aria-hidden="true">
             <ol id="film-steps"><li>Slow coffee</li><li>Experimental</li><li>Tasting</li><li>With friends</li></ol>
@@ -421,16 +430,15 @@
     <!-- Franja de datos -->
     <div class="strip" aria-hidden="true">
       <div class="strip-track" id="strip">
-        <span>90 minutos</span><i>·</i><span>3 espressos</span><i>·</i><span>Pastelería fresca</span><i>·</i><span>Hasta 6 personas</span><i>·</i><span>Flair 58+</span><i>·</i><span>Hablar, tocar, experimentar</span><i>·</i><span>Solo con reserva</span><i>·</i>
-        <span class="strip-dup"><span>90 minutos</span><i>·</i><span>3 espressos</span><i>·</i><span>Pastelería fresca</span><i>·</i><span>Hasta 6 personas</span><i>·</i><span>Flair 58+</span><i>·</i><span>Hablar, tocar, experimentar</span><i>·</i><span>Solo con reserva</span><i>·</i></span>
+        <span>2 horas</span><i>·</i><span>3 espressos</span><i>·</i><span>Pastelería fresca</span><i>·</i><span>Hasta 6 personas</span><i>·</i><span>Flair 58+</span><i>·</i><span>Hablar, tocar, experimentar</span><i>·</i><span>Solo con reserva</span><i>·</i>
+        <span class="strip-dup"><span>2 horas</span><i>·</i><span>3 espressos</span><i>·</i><span>Pastelería fresca</span><i>·</i><span>Hasta 6 personas</span><i>·</i><span>Flair 58+</span><i>·</i><span>Hablar, tocar, experimentar</span><i>·</i><span>Solo con reserva</span><i>·</i></span>
       </div>
     </div>
 
     <!-- LA HISTORIA -->
     <section class="manifesto col" id="historia" aria-labelledby="man-title">
       <div class="chapter-head">
-        <h2 class="chapter-title" id="man-title">La historia<span>/ Por qué la Flair</span></h2>
-        <p class="chapter-sub">Contada en primera persona</p>
+        <h2 class="chapter-title" id="man-title">La historia</h2>
       </div>
       <figure class="man-quote">
       <blockquote class="man-text" id="man">
@@ -441,7 +449,7 @@
       <figcaption class="man-sign"><span><span class="man-name">Leandro Conti</span><span class="man-role">, home barista</span></span></figcaption>
       </figure>
       <dl class="stats">
-        <div class="stat"><dt>minutos en la barra</dt><dd>90</dd></div>
+        <div class="stat"><dt>minutos en la barra</dt><dd>120</dd></div>
         <div class="stat"><dt>espressos preparados en conjunto</dt><dd>3</dd></div>
         <div class="stat"><dt>personas como máximo</dt><dd>6</dd></div>
         <div class="stat"><dt>Flair 58+, de palanca</dt><dd>1</dd></div>
@@ -452,12 +460,12 @@
     <section class="chapter col" id="experiencia" aria-labelledby="exp-title">
       <div class="chapter-head">
         <h2 class="chapter-title" id="exp-title">01<span>/ La experiencia</span></h2>
-        <p class="chapter-sub">4 pasos · 3 espressos · 90 minutos</p>
+        <p class="chapter-sub">4 pasos · 3 espressos · 2 horas</p>
       </div>
       <div class="split">
         <div class="reveal">
           <p class="display">Para hablar, tocar y experimentar.</p>
-          <p class="lede">Una barra, luz baja y una Flair 58+, una máquina de espresso de palanca. Es una experiencia participativa: tocás la máquina, preguntás, probás y conversás con quienes comparten la barra. Durante una hora y media preparamos en conjunto tres espressos de orígenes distintos, en un grupo de hasta 6 personas.</p>
+          <p class="lede">Una barra, luz baja y una Flair 58+, una máquina de espresso de palanca. Es una experiencia participativa: tocás la máquina, preguntás, probás y conversás con quienes comparten la barra. Durante dos horas preparamos en conjunto tres espressos de orígenes distintos, en un grupo de hasta 6 personas.</p>
           <ol class="rows" style="margin-top:40px">
             <li class="row"><span class="row-num">01</span><p class="row-body">Llegada<small>Bienvenida en la barra.</small></p></li>
             <li class="row"><span class="row-num">02</span><p class="row-body">Preparación<small>La Flair 58+ de cerca. La tocás y preguntás lo que quieras.</small></p></li>
@@ -493,14 +501,14 @@
     <section class="chapter col" id="incluye" aria-labelledby="inc-title">
       <div class="chapter-head">
         <h2 class="chapter-title" id="inc-title">02<span>/ Qué incluye</span></h2>
-        <p class="chapter-sub">Lo que entra en los 90 minutos</p>
+        <p class="chapter-sub">Lo que entra en las 2 horas</p>
       </div>
       <div class="split flip">
         <div class="reveal">
           <p class="display">Tres orígenes, tres espressos.</p>
           <ul class="rows" style="margin-top:40px">
             <li class="row"><span class="row-label">Formato</span><p class="row-body">Participativo<small>Se habla, se toca y se experimenta.</small></p></li>
-            <li class="row"><span class="row-label">Duración</span><p class="row-body">90 minutos</p></li>
+            <li class="row"><span class="row-label">Duración</span><p class="row-body">2 horas</p></li>
             <li class="row"><span class="row-label">Grupo</span><p class="row-body">Hasta 6 personas<small>También podés venir solo.</small></p></li>
             <li class="row"><span class="row-label">Espressos</span><p class="row-body">Tres por persona<small>Preparados en conjunto en la Flair 58+.</small></p></li>
             <li class="row"><span class="row-label">Café</span><p class="row-body">Orígenes distintos, para comparar en la cata</p></li>
@@ -526,8 +534,9 @@
           <p class="display" id="res-display">Reservá tu lugar en la barra.</p>
           <dl class="facts" style="margin-top:40px">
             <div class="fact"><dt>Precio</dt><dd id="fact-price">$50.000 por persona</dd></div>
-            <div class="fact"><dt>Duración</dt><dd>90 minutos</dd></div>
+            <div class="fact"><dt>Duración</dt><dd>2 horas</dd></div>
             <div class="fact"><dt>Cupo</dt><dd>Hasta 6 personas</dd></div>
+            <div class="fact" id="fact-place" hidden><dt>Próxima sesión</dt><dd><a class="ul" id="fact-addr" href="#" target="_blank" rel="noopener"></a></dd></div>
           </dl>
           <p class="note" id="res-note">La dirección exacta se envía por WhatsApp al confirmar tu reserva.</p>
         </div>
@@ -537,12 +546,12 @@
           <fieldset class="step">
             <legend><b>01</b> Fecha</legend>
             <div class="chips" id="dates"><span class="hint" style="margin:0">Cargando fechas…</span></div>
-            <p class="hint" id="dates-hint">¿Ninguna fecha te sirve? <button type="button" class="ul linkbtn" data-open-wait>Anotate en la lista de espera</button>.</p>
+            <p class="hint" id="dates-hint">¿No podés en estas fechas? <button type="button" class="ul linkbtn" data-open-wait>Anotate en la lista de espera</button> y te avisamos de las próximas.</p>
           </fieldset>
           <fieldset class="step">
             <legend><b>02</b> Horario</legend>
             <div class="chips" id="times"></div>
-            <p class="hint">Cada sesión dura 90 minutos.</p>
+            <p class="hint">Cada sesión dura 2 horas.</p>
           </fieldset>
           <fieldset class="step">
             <legend><b>03</b> Personas</legend>
@@ -569,9 +578,10 @@
           </div>
           <div class="total">
             <div class="total-line"><span id="total-label">Total, 1 persona</span><strong aria-live="polite"><s id="total-old" hidden></s><span id="total">$50.000</span></strong></div>
+            <p class="save" id="total-save" hidden></p>
             <p class="book-msg" id="book-msg" role="alert"></p>
             <button class="btn btn-fill" id="send" type="submit">Reservar</button>
-            <p class="hint" id="send-hint">Sin cargo hoy. Te confirmamos por WhatsApp con la dirección.</p>
+            <p class="hint" id="send-hint">Al reservar te pasamos el alias para transferir.</p>
             <a class="ul hint" id="wa-alt" href="https://wa.me/543794684303?text=Hola%2C%20quiero%20reservar%20una%20sesi%C3%B3n" target="_blank" rel="noopener">O pedí tu lugar por WhatsApp</a>
           </div>
         </form>
@@ -607,6 +617,14 @@
         <div class="book-done" id="book-done" hidden>
           <p class="display" id="done-title">Listo.</p>
           <p id="done-text"></p>
+          <div class="pay" id="pay" hidden>
+            <p class="pay-lead">Tu lugar queda reservado por <b>15 minutos</b>. Para confirmarlo, transferí <b id="pay-total"></b> y mandanos el comprobante por WhatsApp.</p>
+            <div class="pay-alias">
+              <div><span class="pay-k">Alias</span><strong id="pay-alias">contilean.mep</strong><span class="pay-k">A nombre de Leandro Conti</span></div>
+              <button class="btn btn-line btn-sm" id="pay-copy" type="button">Copiar alias</button>
+            </div>
+            <a class="btn btn-fill" id="pay-wa" href="#" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
+          </div>
           <p id="done-after">Te escribimos por WhatsApp con la dirección exacta y cómo llegar.</p>
           <button class="btn btn-line" id="book-again" type="button">Hacer otra reserva</button>
         </div>
@@ -634,7 +652,7 @@
   <footer class="site-footer">
     <div class="col footer-inner">
       <a class="wordmark" href="#inicio" aria-label="The Coffee Experience, volver arriba"><span>the coffee</span><span>experience</span></a>
-      <p>Una experiencia de espresso de 90 minutos en la Flair 58+. Solo con reserva. La dirección exacta se envía por WhatsApp.</p>
+      <p>Una experiencia de espresso de 2 horas en la Flair 58+. Solo con reserva. <span id="foot-addr">La dirección exacta se envía por WhatsApp.</span></p>
       <div class="footer-links">
         <a class="ul" href="https://wa.me/543794684303" target="_blank" rel="noopener">WhatsApp +54 379 468-4303</a>
         <a class="ul" href="https://instagram.com/the.coffeeexperience" target="_blank" rel="noopener">Instagram @the.coffeeexperience</a>
@@ -731,7 +749,7 @@
       var WA = 'https://wa.me/543794684303';
       var form = $('booking'), send = $('send'), total = $('total'), totalLabel = $('total-label');
       var datesEl = $('dates'), timesEl = $('times'), peopleEl = $('people'), msg = $('book-msg'), waAlt = $('wa-alt');
-      var sessions = [], demo = false, selDay = null, selId = null, sending = false, WAIT = false, WAIT_ONLY = false, wsending = false;
+      var sessions = [], demo = false, selDay = null, selId = null, sending = false, WAIT = false, ADDR = '', WAIT_ONLY = false, WAIT_ALSO = true, wsending = false;
       var DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
       var DOWF = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
       var MONF = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -769,8 +787,10 @@
         fp.textContent = '';
         if (UNIT < PRECIO) { var o = document.createElement('s'); o.className = 'price-old'; o.textContent = fmt(PRECIO); fp.appendChild(o); }
         fp.appendChild(document.createTextNode(fmt(UNIT) + ' por persona'));
+        if (UNIT < PRECIO) { var b = document.createElement('span'); b.className = 'off'; b.textContent = Math.round((PRECIO - UNIT) / PRECIO * 100) + '% off'; fp.appendChild(b); }
         $('step-code').hidden = !SHOW_CODE;
         $('datos-n').textContent = SHOW_CODE ? '05' : '04';
+        $('dates-hint').hidden = !WAIT_ALSO;
         setWait(!!(SHEET || demo) && (WAIT_ONLY || !days.length), false);
         update();
       }
@@ -781,7 +801,10 @@
         document.querySelectorAll('[data-cta]').forEach(function (a) { a.textContent = full ? a.getAttribute('data-cta-wait') : a.getAttribute('data-cta'); });
         $('res-sub').textContent = full ? 'Lista de espera · Aviso por WhatsApp' : 'Solo con reserva · Confirmación por WhatsApp';
         $('res-display').textContent = full ? 'Las próximas fechas se abren pronto.' : 'Reservá tu lugar en la barra.';
-        $('res-note').textContent = full ? 'Quienes están en la lista se enteran primero y eligen fecha antes que nadie.' : 'La dirección exacta se envía por WhatsApp al confirmar tu reserva.';
+        $('res-note').textContent = full ? 'Quienes están en la lista se enteran primero y eligen fecha antes que nadie.' : (ADDR ? 'Te confirmamos la reserva por WhatsApp.' : 'La dirección exacta se envía por WhatsApp al confirmar tu reserva.');
+        $('fact-place').hidden = !ADDR;
+        if (ADDR) { $('fact-addr').textContent = ADDR; $('fact-addr').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ADDR); }
+        $('foot-addr').textContent = ADDR ? 'La próxima sesión es en ' + ADDR + '.' : 'La dirección exacta se envía por WhatsApp.';
         if (!$('book-done').hidden) return;
         form.hidden = !!on; $('waitlist').hidden = !on;
         $('wait-back').hidden = full || !on;
@@ -795,6 +818,8 @@
         var old = $('total-old');
         old.hidden = !(unit < PRECIO);
         old.textContent = fmt(PRECIO * n);
+        var sv = $('total-save'); sv.hidden = !(unit < PRECIO);
+        if (unit < PRECIO) sv.textContent = 'Ahorrás ' + fmt((PRECIO - unit) * n) + ' · ' + Math.round((PRECIO - unit) / PRECIO * 100) + '% de descuento';
         totalLabel.textContent = 'Total, ' + n + (n === 1 ? ' persona' : ' personas');
         var lines = ['Hola, quiero reservar una sesión.'];
         if (c) { lines.push('Fecha: ' + day(c.date).full); lines.push('Horario: ' + c.time); }
@@ -813,6 +838,8 @@
         if (d.showCode !== undefined) SHOW_CODE = d.showCode !== false;
         if (Number(d.maxPerBooking)) MAXPER = Number(d.maxPerBooking);
         WAIT_ONLY = d.waitlistOnly === true;
+        ADDR = typeof d.address === 'string' ? d.address.trim() : '';
+        if (d.waitlistAlso !== undefined) WAIT_ALSO = d.waitlistAlso !== false;
         var keep = sessions.filter(function (s) { return s.id === selId && s.available > 0; })[0];
         var first = keep || sessions.filter(function (s) { return s.available > 0; }).sort(function (a, b) { return (a.date + a.time) < (b.date + b.time) ? -1 : 1; })[0] || null;
         selId = first ? first.id : null;
@@ -896,7 +923,11 @@
           var tot = Number(serverTotal) || (CODE_UNIT !== null ? CODE_UNIT : UNIT) * n;
           $('done-title').textContent = 'Listo, ' + name.split(' ')[0] + '.';
           $('done-text').textContent = 'Reservaste ' + (n === 1 ? '1 lugar' : n + ' lugares') + ' para el ' + day(c.date).full + ' a las ' + c.time + '. Total ' + fmt(tot) + '.';
-          form.hidden = true; $('book-done').hidden = false;
+          $('pay-total').textContent = fmt(tot);
+          $('pay-wa').href = WA + '?text=' + encodeURIComponent('Hola, soy ' + name + '. Te mando el comprobante de mi reserva del ' + day(c.date).full + ' a las ' + c.time + ' (' + (n === 1 ? '1 persona' : n + ' personas') + ', ' + fmt(tot) + ').');
+          $('pay').hidden = false;
+          $('done-after').textContent = ADDR ? 'Te esperamos en ' + ADDR + '. Cuando llegue el comprobante te confirmamos por WhatsApp.' : 'Cuando llegue el comprobante te confirmamos por WhatsApp, con la dirección exacta y cómo llegar.';
+          form.hidden = true; $('waitlist').hidden = true; $('book-done').hidden = false;
         }
         if (demo) { c.available -= n; return done(); }
         sending = true; send.disabled = true; send.textContent = 'Reservando…';
@@ -919,6 +950,10 @@
         b.addEventListener('click', function () { setWait(true, true); $('wnombre').focus(); });
       });
       $('wait-back').addEventListener('click', function () { setWait(false, true); });
+      $('pay-copy').addEventListener('click', function () {
+        var b = this, done = function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar alias'; }, 2000); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('contilean.mep').then(done, done); else done();
+      });
       var wform = $('waitlist'), wsend = $('wsend');
       wform.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -934,7 +969,7 @@
           $('done-title').textContent = 'Estás en la lista, ' + name.split(' ')[0] + '.';
           $('done-text').textContent = 'Te anotamos para ' + (n === 1 ? '1 persona' : n + ' personas') + '.';
           $('done-after').textContent = 'Te escribimos por WhatsApp antes de abrir las próximas fechas.';
-          $('book-again').hidden = true;
+          $('book-again').hidden = true; $('pay').hidden = true;
           wform.hidden = true; form.hidden = true; $('book-done').hidden = false;
         }
         if (demo || !SHEET) {
@@ -955,7 +990,7 @@
           .then(function () { wsending = false; wsend.disabled = false; wsend.textContent = 'Anotarme en la lista'; });
       });
       $('book-again').addEventListener('click', function () {
-        $('book-again').hidden = false; $('done-after').textContent = 'Te escribimos por WhatsApp con la dirección exacta y cómo llegar.';
+        $('book-again').hidden = false; $('pay').hidden = true; $('done-after').textContent = ADDR ? 'Te esperamos en ' + ADDR + '. Te escribimos por WhatsApp para confirmar.' : 'Te escribimos por WhatsApp con la dirección exacta y cómo llegar.';
         $('book-done').hidden = true; form.hidden = false; $('codigo').value = ''; CODE_UNIT = null; CODE_OK = null; $('code-msg').textContent = ''; load();
       });
       load();
