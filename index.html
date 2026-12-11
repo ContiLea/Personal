@@ -1058,6 +1058,20 @@
         window.__lenis = lenis;
       }
 
+      /* Botones Reservar: llevar hasta el título "Reservá tu lugar", justo debajo del header */
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href="#reservar"]');
+        if (!a) return;
+        var t = document.getElementById('res-display'); t = t && (t.closest('.book') || t);
+        if (!t) return;
+        e.preventDefault(); e.stopPropagation();
+        var hd = document.querySelector('.site-header');
+        var off = (hd ? hd.getBoundingClientRect().bottom : 70) + 24;
+        var y = t.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - off;
+        if (lenis) lenis.scrollTo(y, { lock: false }); else window.scrollTo({ top: y, behavior: 'smooth' });
+        if (history.replaceState) history.replaceState(null, '', '#reservar');
+      }, true);
+
       /* Barra de fases: puntos al centro de cada palabra; se toca o se arrastra */
       var STEP0 = 0.17, STEPW = 0.205;
       var bar = steps[0].parentNode.parentNode;
