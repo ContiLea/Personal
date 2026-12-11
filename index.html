@@ -928,7 +928,8 @@
           $('done-title').textContent = 'Listo, ' + name.split(' ')[0] + '.';
           $('done-text').textContent = 'Reservaste ' + (n === 1 ? '1 lugar' : n + ' lugares') + ' para el ' + day(c.date).full + ' a las ' + c.time + '. Total ' + fmt(tot) + '.';
           $('pay-total').textContent = fmt(tot);
-          $('pay-wa').href = WA + '?text=' + encodeURIComponent('Hola, soy ' + name + '. Te mando el comprobante de mi reserva del ' + day(c.date).full + ' a las ' + c.time + ' (' + (n === 1 ? '1 persona' : n + ' personas') + ', ' + fmt(tot) + ').');
+          var WAPAY = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) ? WA + '?text=' : 'https://web.whatsapp.com/send?phone=' + WA.split('/').pop() + '&text=';
+          $('pay-wa').href = WAPAY + encodeURIComponent('Hola, soy ' + name + '. Te mando el comprobante de mi reserva del ' + day(c.date).full + ' a las ' + c.time + ' (' + (n === 1 ? '1 persona' : n + ' personas') + ', ' + fmt(tot) + ').');
           $('pay').hidden = false;
           $('done-after').textContent = ADDR ? 'Te esperamos en ' + ADDR + '. Cuando llegue el comprobante te confirmamos por WhatsApp.' : 'Cuando llegue el comprobante te confirmamos por WhatsApp, con la dirección exacta y cómo llegar.';
           form.hidden = true; $('waitlist').hidden = true; $('book-done').hidden = false;
