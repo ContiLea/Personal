@@ -754,7 +754,7 @@
       /* Reserva: horarios y reservas desde la planilla (Google Sheets vía Apps Script) */
       var CFG = window.TCE_CONFIG || {};
       var SHEET = String(CFG.SHEET_URL || '').trim();
-      var PRECIO = 50000, UNIT = 50000, CODE_UNIT = null, CODE_OK = null, SHOW_CODE = true, MAXPER = 6, codeTimer = null, codeSeq = 0;
+      var PRECIO = 50000, UNIT = 50000, SOON = '', CODE_UNIT = null, CODE_OK = null, SHOW_CODE = true, MAXPER = 6, codeTimer = null, codeSeq = 0;
       var WA = 'https://wa.me/543794684303';
       var form = $('booking'), send = $('send'), total = $('total'), totalLabel = $('total-label');
       var datesEl = $('dates'), timesEl = $('times'), peopleEl = $('people'), msg = $('book-msg'), waAlt = $('wa-alt');
@@ -794,13 +794,14 @@
         if (guests() > max) { var m = peopleEl.querySelector('input[value="' + max + '"]'); if (m) m.checked = true; }
         var fp = $('fact-price');
         fp.textContent = '';
-        if (UNIT < PRECIO) { var o = document.createElement('s'); o.className = 'price-old'; o.textContent = fmt(PRECIO); fp.appendChild(o); }
-        fp.appendChild(document.createTextNode(fmt(UNIT) + ' por persona'));
-        if (UNIT < PRECIO) { var b = document.createElement('span'); b.className = 'off'; b.textContent = Math.round((PRECIO - UNIT) / PRECIO * 100) + '% off'; fp.appendChild(b); }
+        if (SOON) fp.textContent = SOON;
+        else if (UNIT < PRECIO) { var o = document.createElement('s'); o.className = 'price-old'; o.textContent = fmt(PRECIO); fp.appendChild(o); }
+        if (!SOON) fp.appendChild(document.createTextNode(fmt(UNIT) + ' por persona'));
+        if (!SOON && UNIT < PRECIO) { var b = document.createElement('span'); b.className = 'off'; b.textContent = Math.round((PRECIO - UNIT) / PRECIO * 100) + '% off'; fp.appendChild(b); }
         $('step-code').hidden = !SHOW_CODE;
         $('datos-n').textContent = SHOW_CODE ? '05' : '04';
         $('dates-hint').hidden = !WAIT_ALSO;
-        setWait(!!(SHEET || demo) && (WAIT_ONLY || !days.length), false);
+        setWait(!!(SHEET || demo) && (WAIT_ONLY || !days.length || !!SOON), false);
         update();
       }
       /* Sin turnos (o solo lista de espera desde la planilla): todo lleva a la lista */
@@ -823,11 +824,11 @@
       }
       function update() {
         var n = guests(), c = cur(), unit = CODE_UNIT !== null ? CODE_UNIT : UNIT;
-        total.textContent = fmt(unit * n);
+        total.textContent = SOON || fmt(unit * n);
         var old = $('total-old');
-        old.hidden = !(unit < PRECIO);
+        old.hidden = !!SOON || !(unit < PRECIO);
         old.textContent = fmt(PRECIO * n);
-        var sv = $('total-save'); sv.hidden = !(unit < PRECIO);
+        var sv = $('total-save'); sv.hidden = !!SOON || !(unit < PRECIO);
         if (unit < PRECIO) sv.textContent = 'Ahorrás ' + fmt((PRECIO - unit) * n) + ' · ' + Math.round((PRECIO - unit) / PRECIO * 100) + '% de descuento';
         totalLabel.textContent = 'Total, ' + n + (n === 1 ? ' persona' : ' personas');
         var lines = ['Hola, quiero reservar una sesión.'];
@@ -842,6 +843,10 @@
         sessions = (d.sessions || []).map(function (x) {
           return { id: x.id || x.date + '_' + x.time, date: x.date, time: x.time, available: Math.max(0, Number(x.available) || 0) };
         });
+        var pt = typeof d.priceText === 'string' && d.priceText.trim() ? d.priceText.trim()
+          : (typeof d.price === 'string' && d.price.trim() && isNaN(Number(d.price)) ? d.price.trim() : '');
+        SOON = pt ? pt.charAt(0).toUpperCase() + pt.slice(1) : '';
+        if (!SOON && 'price' in d && !(Number(d.price) > 0)) SOON = 'Próximamente';
         if (Number(d.price)) PRECIO = Number(d.price);
         UNIT = d.finalPrice !== undefined && d.finalPrice !== null && !isNaN(Number(d.finalPrice)) ? Number(d.finalPrice) : PRECIO;
         if (d.showCode !== undefined) SHOW_CODE = d.showCode !== false;
