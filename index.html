@@ -335,7 +335,6 @@
     .big-mark { margin: 0; padding: 0 var(--pad) 28px; font-family: var(--font-sans); font-weight: 700; font-size: clamp(56px, 15vw, 232px); line-height: 0.86; letter-spacing: -0.045em; color: var(--ink); overflow-wrap: anywhere; }
     .big-mark span { display: block; }
     @media (max-width: 699px) { .big-mark { padding-bottom: 96px; } }
-    @media (max-width: 699px) { #experiencia .photo { display: none; } }
 
     /* ================= ≥ 700 ================= */
     @media (min-width: 700px) {
@@ -394,7 +393,6 @@
     <nav class="site-nav" aria-label="Principal">
       <div class="links">
         <a class="ul" href="#experiencia">La experiencia</a>
-        <a class="ul" href="#incluye">Qué incluye</a>
         <a class="ul" href="#grupos">Grupos</a>
       </div>
       <a class="btn btn-fill btn-sm" href="#reservar" data-cta="Reservar" data-cta-wait="Lista de espera">Lista de espera</a>
@@ -465,25 +463,30 @@
       </dl>
     </section>
 
-    <!-- 01 LA EXPERIENCIA -->
+    <!-- LA EXPERIENCIA -->
     <section class="chapter col" id="experiencia" aria-labelledby="exp-title">
       <div class="chapter-head">
         <h2 class="chapter-title" id="exp-title">La experiencia</h2>
-        <p class="chapter-sub">4 pasos · 3 espressos · 2 horas</p>
+        <p class="chapter-sub">6 lugares · 3 espressos · 2 horas</p>
       </div>
-      <div class="split">
+      <div class="split flip">
         <div class="reveal">
-          <p class="display">Para hablar, tocar y experimentar.</p>
-          <p class="lede">Una barra, luz baja y una Flair 58+, una máquina de espresso de palanca. Es una experiencia participativa: tocás la máquina, preguntás, probás y conversás con quienes comparten la barra. Durante dos horas preparamos en conjunto tres espressos de orígenes distintos, en un grupo de hasta 6 personas.</p>
-          <ol class="rows" style="margin-top:40px">
-            <li class="row"><span class="row-num">01</span><p class="row-body">Llegada<small>Bienvenida en la barra.</small></p></li>
-            <li class="row"><span class="row-num">02</span><p class="row-body">Preparación<small>La Flair 58+ de cerca. La tocás y preguntás lo que quieras.</small></p></li>
-            <li class="row"><span class="row-num">03</span><p class="row-body">Tus espressos<small>Tres espressos, de orígenes distintos, preparados en conjunto. Se vale experimentar.</small></p></li>
-            <li class="row"><span class="row-num">04</span><p class="row-body">Cata<small>Se prueba lo preparado, con pastelería, y se charla sobre cada taza.</small></p></li>
-          </ol>
+          <p class="display">Tres orígenes, tres espressos.</p>
+          <p class="lede">Seis lugares, una barra y una Flair 58+. Tocás la máquina, preguntás, probás y conversás con quienes comparten la barra.</p>
+          <ul class="rows" style="margin-top:40px">
+            <li class="row"><span class="row-label">Formato</span><p class="row-body">Participativo<small>Se habla, se toca y se experimenta.</small></p></li>
+            <li class="row"><span class="row-label">Duración</span><p class="row-body">2 horas</p></li>
+            <li class="row"><span class="row-label">Grupo</span><p class="row-body">Seis lugares, nada más<small>También podés venir solo.</small></p></li>
+            <li class="row"><span class="row-label">Espressos</span><p class="row-body">Tres por persona<small>Preparados en conjunto en la Flair 58+.</small></p></li>
+            <li class="row"><span class="row-label">Café</span><p class="row-body">Tres orígenes<small>Uno no te lo contamos hasta la cata.</small></p></li>
+            <li class="row"><span class="row-label">Pastelería</span><p class="row-body">Fresca, para acompañar la cata</p></li>
+            <li class="row"><span class="row-label">Lugar</span><p class="row-body">Secreto<small>Lo descubrís al reservar. Cada experiencia puede ser en un lugar especial distinto.</small></p></li>
+            <!-- Detalle removible: cuando se termine el stock, borrar esta fila y nada más. -->
+            <li class="row" data-removible="kopi-luwak"><span class="row-label">Extra</span><p class="row-body">Kopi Luwak<small>Una taza que no vas a encontrar en cualquier café. Mientras haya stock.</small></p></li>
+          </ul>
         </div>
         <figure class="photo reveal" style="margin:0">
-          <img data-par src="assets/img/propias/clave-baja/manos-1200.webp" srcset="assets/img/propias/clave-baja/manos-640.webp 640w, assets/img/propias/clave-baja/manos-1200.webp 960w" sizes="(min-width:1024px) 50vw, 100vw" width="960" height="1280" alt="Manos sobre la palanca de la Flair 58+ durante una extracción" loading="lazy">
+          <img data-par src="assets/img/propias/clave-baja/extraccion-1200.webp" srcset="assets/img/propias/clave-baja/extraccion-640.webp 640w, assets/img/propias/clave-baja/extraccion-1200.webp 960w" sizes="(min-width:1024px) 50vw, 100vw" width="960" height="1280" alt="Espresso cayendo de la Flair 58+ a la taza" loading="lazy">
         </figure>
       </div>
     </section>
@@ -506,32 +509,6 @@
       </div>
     </section>
 
-    <!-- 02 QUÉ INCLUYE -->
-    <section class="chapter col" id="incluye" aria-labelledby="inc-title">
-      <div class="chapter-head">
-        <h2 class="chapter-title" id="inc-title">Qué incluye</h2>
-        <p class="chapter-sub">Lo que entra en las 2 horas</p>
-      </div>
-      <div class="split flip">
-        <div class="reveal">
-          <p class="display">Tres orígenes, tres espressos.</p>
-          <ul class="rows" style="margin-top:40px">
-            <li class="row"><span class="row-label">Formato</span><p class="row-body">Participativo<small>Se habla, se toca y se experimenta.</small></p></li>
-            <li class="row"><span class="row-label">Duración</span><p class="row-body">2 horas</p></li>
-            <li class="row"><span class="row-label">Grupo</span><p class="row-body">Hasta 6 personas<small>También podés venir solo.</small></p></li>
-            <li class="row"><span class="row-label">Espressos</span><p class="row-body">Tres por persona<small>Preparados en conjunto en la Flair 58+.</small></p></li>
-            <li class="row"><span class="row-label">Café</span><p class="row-body">Orígenes distintos, para comparar en la cata</p></li>
-            <li class="row"><span class="row-label">Pastelería</span><p class="row-body">Fresca, para acompañar la cata</p></li>
-            <!-- Detalle removible: cuando se termine el stock, borrar esta fila y nada más. -->
-            <li class="row" data-removible="kopi-luwak"><span class="row-label">Extra</span><p class="row-body"><a class="txt-link" href="https://es.wikipedia.org/wiki/Kopi_luwak" target="_blank" rel="noopener">Kopi Luwak</a> incluido, mientras haya stock</p></li>
-          </ul>
-        </div>
-        <figure class="photo reveal" style="margin:0">
-          <img data-par src="assets/img/propias/clave-baja/extraccion-1200.webp" srcset="assets/img/propias/clave-baja/extraccion-640.webp 640w, assets/img/propias/clave-baja/extraccion-1200.webp 960w" sizes="(min-width:1024px) 50vw, 100vw" width="960" height="1280" alt="Espresso cayendo de la Flair 58+ a la taza" loading="lazy">
-        </figure>
-      </div>
-    </section>
-
     <!-- 03 RESERVAR -->
     <section class="chapter col" id="reservar" aria-labelledby="res-title">
       <div class="chapter-head">
@@ -544,8 +521,8 @@
           <dl class="facts" style="margin-top:40px">
             <div class="fact"><dt>Precio</dt><dd id="fact-price">Próximamente</dd></div>
             <div class="fact"><dt>Duración</dt><dd>2 horas</dd></div>
-            <div class="fact"><dt>Cupo</dt><dd>Hasta 6 personas</dd></div>
-            <div class="fact" id="fact-place" hidden><dt>Próxima sesión</dt><dd><a class="ul" id="fact-addr" href="#" target="_blank" rel="noopener"></a></dd></div>
+            <div class="fact"><dt>Cupo</dt><dd id="fact-cupo">6 lugares por sesión</dd></div>
+            <div class="fact"><dt>Lugar</dt><dd>Secreto, se revela al reservar</dd></div>
           </dl>
           <p class="note" id="res-note">Quienes están en la lista se enteran primero y eligen fecha antes que nadie.</p>
         </div>
@@ -646,15 +623,13 @@
       <div class="groups-box reveal">
         <div>
           <p class="groups-label">Privadas, grupos y regalos</p>
-          <h2 class="groups-title" id="grp-title">¿Son más de 6?</h2>
+          <h2 class="groups-title" id="grp-title">¿Buscás algo más exclusivo?</h2>
           <p class="groups-text">Armamos una sesión privada para tu grupo, tu equipo o tu empresa. También llevamos la experiencia a tu casa, tu oficina o a un evento privado, como un cumpleaños o un encuentro de empresa. Fecha y formato se coordinan por WhatsApp.</p>
           <p class="groups-text">¿Preferís algo más íntimo? También hacemos sesiones individuales o privadas para grupos más chicos, solo para vos y los tuyos.</p>
         </div>
         <div class="groups-side">
-          <p class="groups-specs"><span>Sesión privada</span><span>En tu lugar o evento</span><span>Por WhatsApp</span></p>
+          <p class="groups-specs"><span>Sesión privada</span><span>En tu lugar o evento</span></p>
           <a class="btn btn-line" href="https://wa.me/543794684303?text=Hola%2C%20quiero%20consultar%20por%20un%20grupo%20o%20evento" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
-          <p class="groups-gift">¿Sesión individual o privada? <a class="ul" href="https://wa.me/543794684303?text=Hola%2C%20quiero%20consultar%20por%20una%20sesi%C3%B3n%20individual%20o%20privada" target="_blank" rel="noopener">Consultala por WhatsApp</a>.</p>
-          <p class="groups-gift">¿Querés regalar una sesión? <a class="ul" href="https://wa.me/543794684303?text=Hola%2C%20quiero%20regalar%20una%20sesi%C3%B3n" target="_blank" rel="noopener">Lo coordinamos por WhatsApp</a>.</p>
         </div>
       </div>
     </section>
@@ -663,7 +638,7 @@
   <footer class="site-footer">
     <div class="col footer-inner">
       <a class="wordmark" href="#inicio" aria-label="The Coffee Experience, volver arriba"><span>the coffee</span><span>experience</span></a>
-      <p>Una experiencia de espresso de 2 horas en la Flair 58+. Solo con reserva. <span id="foot-addr">La dirección exacta se envía por WhatsApp.</span></p>
+      <p>Una experiencia de espresso de 2 horas en la Flair 58+. Solo con reserva. <span id="foot-addr">El lugar es secreto: se revela al reservar.</span></p>
       <div class="footer-links">
         <a class="ul" href="https://wa.me/543794684303" target="_blank" rel="noopener">WhatsApp +54 379 468-4303</a>
         <a class="ul" href="https://instagram.com/the.coffeeexperience" target="_blank" rel="noopener">Instagram @the.coffeeexperience</a>
@@ -804,6 +779,7 @@
         $('datos-n').textContent = SHOW_CODE ? '05' : '04';
         $('dates-hint').hidden = !WAIT_ALSO;
         setWait(!!(SHEET || demo) && (WAIT_ONLY || !days.length || !!SOON), false);
+        var cc = cur(); $('fact-cupo').textContent = (!WAIT && cc) ? (cc.available === 1 ? 'Queda 1 lugar' : 'Quedan ' + cc.available + ' lugares') : '6 lugares por sesión';
         update();
       }
       /* Sin turnos (o solo lista de espera desde la planilla): todo lleva a la lista */
@@ -813,10 +789,7 @@
         document.querySelectorAll('[data-cta]').forEach(function (a) { a.textContent = full ? a.getAttribute('data-cta-wait') : a.getAttribute('data-cta'); });
         $('res-sub').textContent = full ? 'Lista de espera · Aviso por WhatsApp' : 'Solo con reserva · Confirmación por WhatsApp';
         $('res-display').textContent = full ? 'Las próximas fechas se abren pronto.' : 'Reservá tu lugar en la barra.';
-        $('res-note').textContent = full ? 'Quienes están en la lista se enteran primero y eligen fecha antes que nadie.' : (ADDR ? 'Te confirmamos la reserva por WhatsApp.' : 'La dirección exacta se envía por WhatsApp al confirmar tu reserva.');
-        $('fact-place').hidden = !ADDR;
-        if (ADDR) { $('fact-addr').textContent = ADDR; $('fact-addr').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ADDR); }
-        $('foot-addr').textContent = ADDR ? 'La próxima sesión es en ' + ADDR + '.' : 'La dirección exacta se envía por WhatsApp.';
+        $('res-note').textContent = full ? 'Quienes están en la lista se enteran primero y eligen fecha antes que nadie.' : 'El lugar se revela al reservar. Te confirmamos por WhatsApp.';
         if (!$('book-done').hidden) return;
         form.hidden = !!on; $('waitlist').hidden = !on;
         $('wait-back').hidden = full || !on;
