@@ -92,7 +92,7 @@
 
     /* ================= HERO ================= */
     .film { position: relative; }
-    .film-pin { position: relative; height: 100vh; height: 100svh; height: 100dvh; min-height: 560px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: var(--ground-card); }
+    .film-pin { position: relative; height: 100vh; height: 100svh; min-height: 560px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: var(--ground-card); }
     .motion .film { height: 280vh; }
     .motion .film-pin { position: sticky; top: 0; }
     .hero-media { position: absolute; inset: 0; }
@@ -729,7 +729,7 @@
       function chrome() {
         var y = window.scrollY || window.pageYOffset || 0;
         var past = y > film.offsetHeight - window.innerHeight * 0.6;
-        var s = y > film.offsetHeight - window.innerHeight - 10;
+        var s = y > film.offsetHeight - ((film.querySelector('.film-pin') || {}).offsetHeight || window.innerHeight) - 10;
         if (s !== solid) { solid = s; header.classList.toggle('is-solid', s); }
         var reached = res ? res.getBoundingClientRect().top < window.innerHeight : false;
         var on = past && !resIn && !reached;
@@ -1133,7 +1133,7 @@
       }
       function filmTo(pp, now) {
         var top = film.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
-        var y = top + clamp(pp) * Math.max(0, film.offsetHeight - window.innerHeight);
+        var y = top + clamp(pp) * Math.max(0, film.offsetHeight - ((film.querySelector('.film-pin') || {}).offsetHeight || window.innerHeight));
         if (lenis) lenis.scrollTo(y, { immediate: !!now, lock: false });
         else window.scrollTo({ top: y, behavior: now ? 'auto' : 'smooth' });
       }
@@ -1200,7 +1200,8 @@
 
         /* Hero con video */
         var fr = film.getBoundingClientRect();
-        var span = fr.height - vh;
+        var pinH = (film.querySelector('.film-pin') || {}).offsetHeight || vh;
+        var span = fr.height - pinH;
         var p = span > 0 ? clamp(-fr.top / span) : 0;
         if (fr.bottom > -100) {
           var d = video.duration;
