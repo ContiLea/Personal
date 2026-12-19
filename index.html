@@ -332,6 +332,19 @@
     .gallery .h-s { height: clamp(150px, 19vw, 280px); }
     .gallery .h-m { height: clamp(200px, 26vw, 380px); }
     .gallery .h-l { height: clamp(230px, 30vw, 440px); }
+    .gallery-dots { display: none; }
+    @media (max-width: 699px) {
+      #experiencia .photo { display: none; }
+      .chapter-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; padding: 0; }
+      .gallery { margin-top: 72px; padding-left: 0; padding-right: 0; }
+      .gallery-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--pad); scroll-padding: 0 var(--pad); scrollbar-width: none; overscroll-behavior-x: contain; }
+      .gallery-grid::-webkit-scrollbar { display: none; }
+      .gallery-col { display: contents; }
+      .gallery .h-s, .gallery .h-m, .gallery .h-l { flex: 0 0 84%; height: min(62vh, 460px); scroll-snap-align: center; }
+      .gallery-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+      .gallery-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--rule); transition: background 200ms; }
+      .gallery-dots span.on { background: var(--crema); }
+    }
 
     /* Cierre con la marca grande */
     .big-mark { margin: 0; padding: 0 var(--pad) 28px; font-family: var(--font-sans); font-weight: 700; font-size: clamp(56px, 15vw, 232px); line-height: 0.86; letter-spacing: -0.045em; color: var(--ink); overflow-wrap: anywhere; }
@@ -494,7 +507,7 @@
 
     <!-- GALERÍA -->
     <section class="gallery" id="galeria" aria-label="Fotos de la barra">
-      <div class="gallery-grid" id="gallery">
+      <div class="gallery-grid" id="gallery" data-lenis-prevent>
         <div class="gallery-col">
           <img class="h-m" src="assets/img/sesion/barra-3746-1200.webp" srcset="assets/img/sesion/barra-3746-640.webp 640w, assets/img/sesion/barra-3746-1200.webp 1200w" sizes="(min-width:700px) 33vw, 100vw" alt="Grupo alrededor de la barra mientras se prepara un espresso en la Flair 58+" loading="lazy" style="object-position:center 40%">
           <img class="h-s" src="assets/img/sesion/barra-3754-1200.webp" srcset="assets/img/sesion/barra-3754-640.webp 640w, assets/img/sesion/barra-3754-1200.webp 1200w" sizes="(min-width:700px) 33vw, 100vw" alt="Manos compactando el café en el portafiltro" loading="lazy" style="object-position:center">
@@ -508,6 +521,7 @@
           <img class="h-s" src="assets/img/sesion/barra-3831-1200.webp" srcset="assets/img/sesion/barra-3831-640.webp 640w, assets/img/sesion/barra-3831-1200.webp 1200w" sizes="(min-width:700px) 33vw, 100vw" alt="Foto de grupo al final de una sesión" loading="lazy" style="object-position:center 35%">
         </div>
       </div>
+      <div class="gallery-dots" id="gallery-dots" aria-hidden="true"></div>
     </section>
 
     <!-- 03 RESERVAR -->
@@ -1035,6 +1049,23 @@
         lenis.on('scroll', function (e) { vel = e.velocity || 0; chrome(); });
         window.__lenis = lenis;
       }
+
+      /* Carrusel de fotos en celular: puntos según la foto visible */
+      (function () {
+        var g = document.getElementById('gallery'), dw = document.getElementById('gallery-dots');
+        if (!g || !dw) return;
+        var imgs = g.querySelectorAll('img');
+        dw.innerHTML = Array.prototype.map.call(imgs, function () { return '<span></span>'; }).join('');
+        var dots = dw.children;
+        function upd() {
+          var c = g.scrollLeft + g.clientWidth / 2, best = 0, bd = Infinity;
+          for (var k = 0; k < imgs.length; k++) { var x = imgs[k].offsetLeft + imgs[k].offsetWidth / 2, dd = Math.abs(x - c); if (dd < bd) { bd = dd; best = k; } }
+          for (var k2 = 0; k2 < dots.length; k2++) dots[k2].className = k2 === best ? 'on' : '';
+        }
+        g.addEventListener('scroll', upd, { passive: true });
+        window.addEventListener('resize', upd);
+        upd();
+      })();
 
       /* Links del menú a secciones: el inicio del contenido (después del padding) justo debajo del header */
       document.addEventListener('click', function (e) {
