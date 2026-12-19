@@ -340,7 +340,7 @@
       .gallery-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--pad); scroll-padding: 0 var(--pad); scrollbar-width: none; overscroll-behavior-x: contain; }
       .gallery-grid::-webkit-scrollbar { display: none; }
       .gallery-col { display: contents; }
-      .gallery .h-s, .gallery .h-m, .gallery .h-l { flex: 0 0 84%; height: min(62vh, 460px); scroll-snap-align: center; }
+      .gallery .h-s, .gallery .h-m, .gallery .h-l { flex: 0 0 84%; height: auto; aspect-ratio: 1 / 1; scroll-snap-align: center; }
       .gallery-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
       .gallery-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--rule); transition: background 200ms; }
       .gallery-dots span.on { background: var(--crema); }
