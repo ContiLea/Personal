@@ -86,7 +86,7 @@
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
       border-bottom: 1px solid rgba(73, 59, 53, 0.8);
     }
-    .wordmark { font-size: 19px; line-height: 17px; letter-spacing: -0.02em; display: flex; flex-direction: column; }
+    .wordmark { font-size: 19px; line-height: 18px; font-weight: 700; letter-spacing: -0.028em; display: flex; flex-direction: column; }
     .site-nav { display: flex; align-items: center; gap: 28px; }
     .site-nav .links { display: none; gap: 28px; font-size: 13px; line-height: 18px; }
 
@@ -94,7 +94,7 @@
     .film { position: relative; }
     .film-pin { position: relative; height: 100vh; height: 100svh; min-height: 560px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: var(--ground-card); }
     .motion .film { height: 280vh; }
-    .motion .film-pin { position: sticky; top: 0; }
+    .motion .film-sticky { position: sticky; top: 0; }
     .hero-media { position: absolute; inset: 0; }
     .hero-media video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
     .hero-media::after {
@@ -423,6 +423,7 @@
   <main id="contenido">
     <!-- HERO: el video avanza con el scroll y cuenta los 4 pasos -->
     <section class="film" id="inicio" aria-labelledby="hero-title">
+      <div class="film-sticky">
       <div class="film-pin">
         <div class="hero-media">
           <video id="hero-video" muted playsinline preload="auto" poster="assets/video/extraccion-poster.webp" aria-hidden="true">
@@ -453,15 +454,15 @@
           <button class="video-toggle" id="video-toggle" type="button" hidden>Pausar video</button>
         </div>
       </div>
-    </section>
-
-    <!-- Franja de datos -->
-    <div class="strip" aria-hidden="true">
-      <div class="strip-track" id="strip">
-        <span>2 horas</span><i>·</i><span>3 espressos</span><i>·</i><span>Pastelería fresca</span><i>·</i><span>Hasta 6 personas</span><i>·</i><span>Flair 58+</span><i>·</i><span>Hablar, tocar, experimentar</span><i>·</i><span>Solo con invitación</span><i>·</i>
-        <span class="strip-dup"><span>2 horas</span><i>·</i><span>3 espressos</span><i>·</i><span>Pastelería fresca</span><i>·</i><span>Hasta 6 personas</span><i>·</i><span>Flair 58+</span><i>·</i><span>Hablar, tocar, experimentar</span><i>·</i><span>Solo con invitación</span><i>·</i></span>
+      <!-- Franja de datos: dentro del bloque fijo, asoma cuando el navegador esconde su barra -->
+      <div class="strip" aria-hidden="true">
+        <div class="strip-track" id="strip">
+          <span>2 horas</span><i>·</i><span>3 espressos</span><i>·</i><span>Pastelería fresca</span><i>·</i><span>Hasta 6 personas</span><i>·</i><span>Flair 58+</span><i>·</i><span>Hablar, tocar, experimentar</span><i>·</i><span>Solo con invitación</span><i>·</i>
+          <span class="strip-dup"><span>2 horas</span><i>·</i><span>3 espressos</span><i>·</i><span>Pastelería fresca</span><i>·</i><span>Hasta 6 personas</span><i>·</i><span>Flair 58+</span><i>·</i><span>Hablar, tocar, experimentar</span><i>·</i><span>Solo con invitación</span><i>·</i></span>
+        </div>
       </div>
-    </div>
+      </div>
+    </section>
 
     <!-- LA HISTORIA -->
     <section class="manifesto col" id="historia" aria-labelledby="man-title">
@@ -729,7 +730,7 @@
       function chrome() {
         var y = window.scrollY || window.pageYOffset || 0;
         var past = y > film.offsetHeight - window.innerHeight * 0.6;
-        var s = y > film.offsetHeight - ((film.querySelector('.film-pin') || {}).offsetHeight || window.innerHeight) - 10;
+        var s = y > film.offsetHeight - ((film.querySelector('.film-sticky') || {}).offsetHeight || window.innerHeight) - 10;
         if (s !== solid) { solid = s; header.classList.toggle('is-solid', s); }
         var reached = res ? res.getBoundingClientRect().top < window.innerHeight : false;
         var on = past && !resIn && !reached;
@@ -1133,7 +1134,7 @@
       }
       function filmTo(pp, now) {
         var top = film.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
-        var y = top + clamp(pp) * Math.max(0, film.offsetHeight - ((film.querySelector('.film-pin') || {}).offsetHeight || window.innerHeight));
+        var y = top + clamp(pp) * Math.max(0, film.offsetHeight - ((film.querySelector('.film-sticky') || {}).offsetHeight || window.innerHeight));
         if (lenis) lenis.scrollTo(y, { immediate: !!now, lock: false });
         else window.scrollTo({ top: y, behavior: now ? 'auto' : 'smooth' });
       }
@@ -1200,7 +1201,7 @@
 
         /* Hero con video */
         var fr = film.getBoundingClientRect();
-        var pinH = (film.querySelector('.film-pin') || {}).offsetHeight || vh;
+        var pinH = (film.querySelector('.film-sticky') || {}).offsetHeight || vh;
         var span = fr.height - pinH;
         var p = span > 0 ? clamp(-fr.top / span) : 0;
         if (fr.bottom > -100) {
