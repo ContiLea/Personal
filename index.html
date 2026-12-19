@@ -1038,6 +1038,21 @@
         window.__lenis = lenis;
       }
 
+      /* Links del menú a secciones: el inicio del contenido (después del padding) justo debajo del header */
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href="#experiencia"], a[href="#grupos"]');
+        if (!a) return;
+        var sec = document.querySelector(a.getAttribute('href'));
+        if (!sec) return;
+        e.preventDefault(); e.stopPropagation();
+        var hd = document.querySelector('.site-header');
+        var off = (hd ? hd.getBoundingClientRect().bottom : 70) + 24;
+        var pad = parseFloat(getComputedStyle(sec).paddingTop) || 0;
+        var y = sec.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) + pad - off;
+        if (lenis) lenis.scrollTo(y, { lock: false }); else window.scrollTo({ top: y, behavior: 'smooth' });
+        if (history.replaceState) history.replaceState(null, '', a.getAttribute('href'));
+      }, true);
+
       /* Botones Reservar: llevar hasta el título "Reservá tu lugar", justo debajo del header */
       document.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('a[href="#reservar"]');
