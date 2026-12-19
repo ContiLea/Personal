@@ -335,7 +335,8 @@
     .gallery-dots { display: none; }
     @media (max-width: 699px) {
       #experiencia .photo { display: none; }
-      .chapter { padding-top: 48px; }
+      .chapter, .manifesto { padding-top: 48px; }
+      .man-quote { margin-top: 0; }
       .chapter .split, #reservar .book { margin-top: 0; }
       .chapter .reveal > .display:first-child { margin-top: 0; }
       #reservar { padding-top: 40px; }
@@ -728,7 +729,7 @@
       function chrome() {
         var y = window.scrollY || window.pageYOffset || 0;
         var past = y > film.offsetHeight - window.innerHeight * 0.6;
-        var s = y > film.offsetHeight - 90;
+        var s = y > film.offsetHeight - window.innerHeight - 10;
         if (s !== solid) { solid = s; header.classList.toggle('is-solid', s); }
         var reached = res ? res.getBoundingClientRect().top < window.innerHeight : false;
         var on = past && !resIn && !reached;
